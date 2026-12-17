@@ -1,0 +1,3869 @@
+<!DOCTYPE html><html lang="es-EC" dir="ltr"><head><meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:; form-action 'none'; script-src 'self' 'unsafe-inline' blob:; frame-src 'self'"><script>window.Shopify={routes:{root:'/'},locale:"es",currency:{active:"USD"}};</script>
+
+    <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+    <script>
+  (() => {
+    const root = document.documentElement;
+    let saved = null;
+    try { saved = localStorage.getItem('agency-motion'); } catch {}
+    root.dataset.motion = saved === 'paused' ? 'paused' : 'playing';
+    const heard = new Map();
+    window.agencyMotion = {
+      media: '(agency-motion: paused)',
+      get matches() { return root.dataset.motion === 'paused'; },
+      addEventListener(type, fn) {
+        if (type !== 'change' || heard.has(fn)) return;
+        const run = () => fn({ matches: root.dataset.motion === 'paused', media: '(agency-motion: paused)' });
+        heard.set(fn, run);
+        document.addEventListener('motion:change', run);
+      },
+      removeEventListener(type, fn) {
+        const run = heard.get(fn);
+        if (run) document.removeEventListener('motion:change', run);
+        heard.delete(fn);
+      },
+    };
+  })();
+</script>
+
+<script>
+      if (!('requestIdleCallback' in window)) {
+        window.requestIdleCallback = (run) => setTimeout(() => run({ didTimeout: false, timeRemaining: () => 50 }), 60);
+        window.cancelIdleCallback = (id) => clearTimeout(id);
+      }
+    </script>
+      
+      <link rel="apple-touch-icon" sizes="180x180" href="/cdn/shop/t/7/assets/binaery-favicon-180.png?v=157159810442331058291795194640">
+
+
+<style>
+  @view-transition {
+    navigation: auto;
+  }
+
+  
+  html:where(:not([data-motion='paused'])):root {
+    view-transition-name: agency-root;
+  }
+
+  
+  html:where(:not([data-motion='paused'])):root:active-view-transition-type(page-navigation) {
+    view-transition-name: agency-root;
+  }
+
+  :where(:root:not([data-motion='paused'])) [data-morph-into],
+
+  :where(:root:not([data-motion='paused']))[data-morph-into] {
+    view-transition-name: agency-morph;
+  }
+
+  
+  :where(:root:not([data-motion='paused']))::view-transition-old(agency-root) {
+    animation: agency-page-out calc(0.5s * var(--agency-fade-slow, 1)) cubic-bezier(0.45, 0, 0.55, 1) both;
+  }
+
+  :where(:root:not([data-motion='paused']))::view-transition-new(agency-root) {
+    animation: agency-page-in calc(0.6s * var(--agency-fade-slow, 1)) cubic-bezier(0.25, 0.1, 0.25, 1) calc(0.1s * var(--agency-fade-slow, 1)) both;
+  }
+
+  :where(:root:not([data-motion='paused']))::view-transition-old(agency-page) {
+    animation: agency-page-out calc(0.5s * var(--agency-fade-slow, 1)) cubic-bezier(0.45, 0, 0.55, 1) both;
+  }
+
+  
+  :where(:root:not([data-motion='paused']))::view-transition-group(agency-morph) {
+    z-index: 2;
+    animation-duration: 0.7s;
+    animation-timing-function: cubic-bezier(0.3, 0.8, 0.2, 1);
+  }
+
+  :where(:root:not([data-motion='paused']))::view-transition-old(agency-morph),
+  :where(:root:not([data-motion='paused']))::view-transition-new(agency-morph) {
+    block-size: 100%;
+    object-fit: contain;
+    animation-duration: 0.3s;
+  }
+
+  @keyframes agency-page-out {
+    to { opacity: 0; }
+  }
+
+  @keyframes agency-page-in {
+    from { opacity: 0; }
+  }
+</style>
+<script>
+  (() => {
+    const blocker = document.getElementById('agency-vt-blocker');
+    const activation = window.navigation ? window.navigation.activation : null;
+    const agent = navigator.userAgent || '';
+    const inApp =
+      (/\bAndroid\b/i.test(agent) && /;\s?wv\)/i.test(agent)) ||
+      /\b(FBAN|FBAV|FB_IAB|FBIOS|Instagram|musical_ly|Bytedance|BytedanceWebview|trill|TikTok)(?:\b|_)/i.test(agent);
+    const weak = Number(navigator.hardwareConcurrency) <= 2 || Number(navigator.deviceMemory) <= 2;
+    const off = () =>
+      inApp ||
+      weak ||
+      window.agencyMotion.matches ||
+      document.documentElement.dataset.motion === 'paused';
+
+    if (inApp || weak) {
+      const none = document.createElement('style');
+      none.textContent = '@view-transition { navigation: none; }';
+      document.head.appendChild(none);
+    }
+
+    
+    if (off() || !activation || activation.from === null || activation.navigationType === 'reload') {
+      if (blocker) blocker.remove();
+    } else {
+      setTimeout(() => blocker && blocker.remove(), Math.max(0, 1800 - performance.now()));
+    }
+
+    try {
+      const slow = Number(sessionStorage.getItem('agency-fade-slow'));
+      if (slow > 0) document.documentElement.style.setProperty('--agency-fade-slow', String(slow));
+    } catch {}
+
+    if (!('onpageswap' in window)) return;
+
+    const KEY = 'agency-morph';
+    const path = (address) => {
+      try {
+        return new URL(address, location.href).pathname.replace(/\/$/, '');
+      } catch {
+        return '';
+      }
+    };
+    const linkOf = (picture) => {
+      const scope = picture.closest('article, li');
+      return picture.closest('a[href]') || (scope ? scope.querySelector('a[href]') : null);
+    };
+    const seen = (picture) => {
+      const box = picture.getBoundingClientRect();
+      return box.width > 0 && box.bottom > 0 && box.top < innerHeight;
+    };
+    const name = (picture, transition, value) => {
+      picture.style.viewTransitionName = value;
+      transition.finished.finally(() => {
+        picture.style.viewTransitionName = '';
+      });
+    };
+
+    let pressed = null;
+    const note = (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (link) pressed = link;
+    };
+    addEventListener('pointerdown', note, { capture: true, passive: true });
+    addEventListener('click', note, { capture: true, passive: true });
+
+    addEventListener('pageswap', (event) => {
+      const transition = event.viewTransition;
+      if (!transition) return;
+      if (off()) {
+        transition.skipTransition();
+        return;
+      }
+      const own = document.querySelector('[data-morph-into]');
+      let key = own ? own.dataset.morphInto : '';
+      const to = event.activation && event.activation.entry ? path(event.activation.entry.url) : '';
+      if (to) {
+        const leading = [...document.querySelectorAll('[data-morph]')].filter((picture) => {
+          const link = linkOf(picture);
+          return link && path(link.href) === to;
+        });
+        const scope = pressed ? pressed.closest('article, li') : null;
+        const from =
+          leading.find((picture) => pressed && linkOf(picture) === pressed) ||
+          leading.find((picture) => scope && scope.contains(picture)) ||
+          leading.find(seen);
+        if (from) {
+          if (own) name(own, transition, 'none');
+          name(from, transition, 'agency-morph');
+          key = from.dataset.morph;
+          /* With a picture travelling, Chrome photographs the root of the
+             page being left as empty, so that page cut to black instead of
+             fading (E, 4 Dec 2026). Photographed as its own layer, the page
+             is there and fades out under the patch. */
+          const wrap = document.querySelector('.page-wrapper');
+          if (wrap) name(wrap, transition, 'agency-page');
+        }
+      }
+      try {
+        sessionStorage.setItem(KEY, key || '');
+      } catch {}
+    });
+
+    addEventListener('pagereveal', (event) => {
+      const transition = event.viewTransition;
+      if (!transition) return;
+      if (off()) {
+        transition.skipTransition();
+        return;
+      }
+      let key = '';
+      try {
+        key = sessionStorage.getItem(KEY) || '';
+      } catch {}
+      const own = document.querySelector('[data-morph-into]');
+      if (own) {
+        if (own.dataset.morphInto !== key) name(own, transition, 'none');
+        return;
+      }
+      if (!key) return;
+      const back = [...document.querySelectorAll('[data-morph]')].filter((picture) => picture.dataset.morph === key).find(seen);
+      if (back) name(back, transition, 'agency-morph');
+    });
+  })();
+</script>
+
+<style>
+  html.agency-going {
+    cursor: progress;
+  }
+
+  html.agency-going::after {
+    content: '';
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 2147483001;
+    block-size: 3px;
+    border-start-end-radius: 3px;
+    border-end-end-radius: 3px;
+    background: linear-gradient(90deg, #4f8bff, #2fe3ff 55%, #7dffb0);
+    box-shadow: 0 0 0.75rem rgb(47 227 255 / 0.75), 0 0 0.25rem rgb(125 255 176 / 0.9);
+    transform-origin: 0 50%;
+    transform: scaleX(0.7);
+    pointer-events: none;
+  }
+
+  
+  .agency-going-ring {
+    position: fixed;
+    z-index: 2147483001;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 50%;
+    background: rgb(22 22 22 / 0.72);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 0.25rem 0.75rem rgb(0 0 0 / 0.45);
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  
+  .agency-going-ring--button {
+    inline-size: var(--ring-size, 1.25rem);
+    block-size: var(--ring-size, 1.25rem);
+    background: none;
+    box-shadow: none;
+  }
+
+  .agency-going-ring.agency-going-ring--button::before {
+    inset: 0;
+  }
+
+  [data-going='button'],
+  [data-going='button'] * {
+    -webkit-text-fill-color: transparent;
+    text-shadow: none !important;
+  }
+
+  [data-going='button'] :is(svg, img, picture) {
+    opacity: 0;
+  }
+
+  .agency-going-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0.3rem;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0 20%, #4f8bff 45%, #2fe3ff 75%, #7dffb0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  }
+
+  [data-going] {
+    pointer-events: none;
+  }
+
+  html:where(:not([data-motion='paused'])).agency-going::after {
+    animation: agency-going-line 9s cubic-bezier(0.1, 0.6, 0.2, 1) 0.06s both;
+  }
+
+  :where(:root:not([data-motion='paused'])) [data-going]:not([data-going='button']),
+
+  :where(:root:not([data-motion='paused']))[data-going]:not([data-going='button']) {
+    animation: agency-going-press 0.8s ease-in-out 0.05s infinite alternate;
+  }
+
+  :where(:root:not([data-motion='paused'])) .agency-going-ring {
+    animation: agency-going-ring-in 0.18s ease-out both;
+  }
+
+  :where(:root:not([data-motion='paused'])) .agency-going-ring::before {
+    animation: agency-going-spin 0.75s linear infinite;
+  }
+
+  
+  @keyframes agency-going-line {
+    0% { transform: scaleX(0); opacity: 0; }
+    1% { opacity: 1; }
+    12% { transform: scaleX(0.5); }
+    100% { transform: scaleX(0.94); opacity: 1; }
+  }
+
+  @keyframes agency-going-press {
+    to { opacity: 0.5; }
+  }
+
+  @keyframes agency-going-spin {
+    to { rotate: 360deg; }
+  }
+
+  @keyframes agency-going-ring-in {
+    from { opacity: 0; scale: 0.6; }
+  }
+</style>
+<script>
+  (() => {
+    const html = document.documentElement;
+    let timer = 0;
+    let going = '';
+    let pressed = null;
+    let pressedAt = 0;
+    let at = null;
+    let marked = null;
+    let ring = null;
+    let aim = null;
+    let seatFrame = 0;
+    let words = null;
+    let clips = [];
+
+    
+    const buttonLike = (control) => {
+      if (control.matches('button, input[type="submit"], [role="button"]')) return true;
+      const look = getComputedStyle(control);
+      const box = control.getBoundingClientRect();
+      const filled = !/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(look.backgroundColor) || look.backgroundImage !== 'none' || parseFloat(look.borderTopWidth) > 0;
+      
+      const padded = parseFloat(look.paddingLeft) >= 8 && parseFloat(look.paddingRight) >= 8;
+      return (filled || padded) && parseFloat(look.borderTopLeftRadius) >= 6 && box.width <= 420 && box.height <= 96 && box.height >= 24;
+    };
+    
+    const wordsAt = (control) => {
+      const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      let left = Infinity;
+      let right = -Infinity;
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.nodeValue.trim()) continue;
+        if (node.parentElement && node.parentElement.closest('.visually-hidden')) continue;
+        range.selectNodeContents(node);
+        for (const piece of range.getClientRects()) {
+          if (piece.width < 1 || piece.height < 1) continue;
+          left = Math.min(left, piece.left);
+          right = Math.max(right, piece.right);
+        }
+      }
+      return right > left ? (left + right) / 2 - control.getBoundingClientRect().left : null;
+    };
+    
+    const insideAt = (control) => {
+      const walker = document.createTreeWalker(control, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      let left = Infinity;
+      let right = -Infinity;
+      const take = (piece) => {
+        if (piece.width < 1 || piece.height < 1) return;
+        left = Math.min(left, piece.left);
+        right = Math.max(right, piece.right);
+      };
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const owner = node.nodeType === 3 ? node.parentElement : node;
+        if (!owner || owner.closest('.visually-hidden')) continue;
+        if (node.nodeType === 3) {
+          if (!node.nodeValue.trim()) continue;
+          range.selectNodeContents(node);
+          for (const piece of range.getClientRects()) take(piece);
+        } else if (!node.childElementCount && !node.textContent.trim()) {
+          take(node.getBoundingClientRect());
+        }
+      }
+      return right > left ? (left + right) / 2 - control.getBoundingClientRect().left : null;
+    };
+    
+    const seat = () => {
+      seatFrame = 0;
+      if (!ring || !marked || !marked.isConnected) return;
+      let box = marked.getBoundingClientRect();
+      let x = box.left + box.width / 2;
+      if (ring.classList.contains('agency-going-ring--button')) {
+        if (words !== null) x = box.left + words;
+      } else {
+        const lines = [...marked.getClientRects()].filter((line) => line.width > 1 && line.height > 1);
+        if (lines.length > 1) {
+          box = (at && lines.find((line) => at.y >= line.top && at.y <= line.bottom)) || lines[0];
+          x = box.left + box.width / 2;
+        } else if ((box.width < 6 || box.height < 6) && aim && aim.isConnected) {
+          box = aim.getBoundingClientRect();
+          x = box.left + box.width / 2;
+        } else if (words !== null) {
+          x = box.left + words;
+        }
+      }
+      let y = box.top + box.height / 2;
+      let left = Math.max(box.left, 8);
+      let right = Math.min(box.right, innerWidth - 8);
+      let top = Math.max(box.top, 8);
+      let bottom = Math.min(box.bottom, innerHeight - 8);
+      for (const frame of clips) {
+        const edge = frame.getBoundingClientRect();
+        left = Math.max(left, edge.left);
+        right = Math.min(right, edge.right);
+        top = Math.max(top, edge.top);
+        bottom = Math.min(bottom, edge.bottom);
+      }
+      const half = ring.offsetWidth / 2;
+      if (right - left >= half * 2) x = Math.max(left + half, Math.min(right - half, x));
+      else if (right > left) x = (left + right) / 2;
+      else x = Math.max(16, Math.min(innerWidth - 16, at ? at.x : innerWidth / 2));
+      if (bottom > top) y = Math.max(top, Math.min(bottom, y));
+      else y = Math.max(16, Math.min(innerHeight - 16, at ? at.y : innerHeight / 2));
+      ring.style.left = x.toFixed(1) + 'px';
+      ring.style.top = y.toFixed(1) + 'px';
+      seatFrame = requestAnimationFrame(seat);
+    };
+
+    const clear = () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(seatFrame);
+      seatFrame = 0;
+      going = '';
+      html.classList.remove('agency-going');
+      if (marked) marked.removeAttribute('data-going');
+      marked = null;
+      if (ring) ring.remove();
+      ring = null;
+    };
+    const start = (address) => {
+      clearTimeout(timer);
+      going = address;
+      html.classList.add('agency-going');
+      if (marked && marked !== pressed) marked.removeAttribute('data-going');
+      
+      marked = pressed && pressed.isConnected && performance.now() - pressedAt < 1500 ? pressed : null;
+      
+      cancelAnimationFrame(seatFrame);
+      seatFrame = 0;
+      if (ring) ring.remove();
+      ring = null;
+      if (marked && document.body) {
+        const button = buttonLike(marked);
+        ring = document.createElement('span');
+        ring.className = 'agency-going-ring' + (button ? ' agency-going-ring--button' : '');
+        ring.setAttribute('aria-hidden', 'true');
+        if (button) {
+          
+          ring.style.setProperty('--ring-size', Math.max(14, Math.min(24, Math.round(marked.getBoundingClientRect().height - 14))) + 'px');
+        }
+        
+        words = button ? wordsAt(marked) : insideAt(marked);
+        clips = [];
+        for (let up = marked.parentElement; up && up !== document.body && up !== html; up = up.parentElement) {
+          const look = getComputedStyle(up);
+          if (look.overflowX !== 'visible' || look.overflowY !== 'visible') clips.push(up);
+        }
+        marked.setAttribute('data-going', button ? 'button' : 'link');
+        document.body.append(ring);
+        seat();
+      }
+      timer = setTimeout(clear, 10000);
+    };
+    
+    const leadsTo = (link, event) => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return '';
+      if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return '';
+      try {
+        const to = new URL(link.href, location.href);
+        if (!/^https?:$/.test(to.protocol)) return '';
+        if (to.href.split('#')[0] === location.href.split('#')[0]) return '';
+        return to.href;
+      } catch {
+        return '';
+      }
+    };
+    const sensed = 'navigation' in window;
+
+    addEventListener(
+      'click',
+      (event) => {
+        const control = event.target instanceof Element ? event.target.closest('a[href], button, input[type="submit"]') : null;
+        if (!control) return;
+        const to = control.matches('a[href]') ? leadsTo(control, event) : '';
+        
+        if (to && to === going) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
+        pressed = control;
+        aim = event.target instanceof Element ? event.target : null;
+        pressedAt = performance.now();
+        
+        if (event.clientX || event.clientY) {
+          at = { x: event.clientX, y: event.clientY };
+        } else {
+          const box = control.getBoundingClientRect();
+          at = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+        }
+        if (to && !sensed) {
+          setTimeout(() => {
+            if (!event.defaultPrevented) start(to);
+          }, 0);
+        }
+      },
+      true
+    );
+
+    if (sensed) {
+      window.navigation.addEventListener('navigate', (event) => {
+        if (event.hashChange || event.downloadRequest !== null) return;
+        if (event.navigationType !== 'push' && event.navigationType !== 'replace') return;
+        if (event.destination && event.destination.sameDocument) return;
+        start(event.destination ? event.destination.url : '');
+      });
+    }
+
+    addEventListener('pageshow', (event) => {
+      if (event.persisted) clear();
+    });
+  })();
+</script>
+<script>
+  (() => {
+    try {
+      const ask = new URLSearchParams(location.search).get('pointer');
+      if (ask === 'felt' || ask === 'big') localStorage.setItem('agency-pointer', ask);
+      if (ask === 'off') localStorage.removeItem('agency-pointer');
+      const kind = localStorage.getItem('agency-pointer');
+      if (kind) document.documentElement.classList.add('felt-pointer', 'felt-pointer--' + kind);
+    } catch (error) {}
+  })();
+</script>
+<style>
+  @media (hover: hover) and (pointer: fine) {
+    html.felt-pointer {
+      --felt-pointer: url('/cdn/shop/t/7/assets/binaery-pointer-glove.png?v=166606898184213438781795288970') 7 1, auto;
+      --felt-pointer-down: url('/cdn/shop/t/7/assets/binaery-pointer-glove-press.png?v=62959966837819703121795289115') 7 1, auto;
+    }
+
+    html.felt-pointer--big {
+      --felt-pointer: url('/cdn/shop/t/7/assets/binaery-pointer-glove-48.png?v=36054684586948531701795288970') 10 1, auto;
+      --felt-pointer-down: url('/cdn/shop/t/7/assets/binaery-pointer-glove-press-48.png?v=139892101678096057261795289115') 10 1, auto;
+    }
+
+    @supports (cursor: image-set(url('a.png') 1x, url('b.png') 2x) 7 1, auto) {
+      html.felt-pointer {
+        --felt-pointer: image-set(url('/cdn/shop/t/7/assets/binaery-pointer-glove.png?v=166606898184213438781795288970') 1x, url('/cdn/shop/t/7/assets/binaery-pointer-glove-2x.png?v=167190859660291566151795288970') 2x) 7 1, auto;
+        --felt-pointer-down: image-set(url('/cdn/shop/t/7/assets/binaery-pointer-glove-press.png?v=62959966837819703121795289115') 1x, url('/cdn/shop/t/7/assets/binaery-pointer-glove-press-2x.png?v=37740533131530103761795289115') 2x) 7 1, auto;
+      }
+
+      html.felt-pointer--big {
+        --felt-pointer: image-set(url('/cdn/shop/t/7/assets/binaery-pointer-glove-48.png?v=36054684586948531701795288970') 1x, url('/cdn/shop/t/7/assets/binaery-pointer-glove-48-2x.png?v=157259077707814018151795288970') 2x) 10 1, auto;
+        --felt-pointer-down: image-set(url('/cdn/shop/t/7/assets/binaery-pointer-glove-press-48.png?v=139892101678096057261795289115') 1x, url('/cdn/shop/t/7/assets/binaery-pointer-glove-press-48-2x.png?v=137281749298576325111795289115') 2x) 10 1, auto;
+      }
+    }
+
+    html.felt-pointer,
+    html.felt-pointer *:not(input, textarea, select, [contenteditable]),
+    html.felt-pointer input:is([type='submit'], [type='button'], [type='reset'], [type='checkbox'], [type='radio'], [type='range'], [type='image']) {
+      cursor: var(--felt-pointer) !important;
+    }
+
+    html.felt-pointer :active:not(input, textarea, select, [contenteditable]),
+    html.felt-pointer input:is([type='submit'], [type='button'], [type='reset'], [type='checkbox'], [type='radio'], [type='range'], [type='image']):active {
+      cursor: var(--felt-pointer-down) !important;
+    }
+
+    html.felt-pointer .agency-sky__saucer,
+    html.felt-pointer .agency-sky__raider {
+      cursor: crosshair !important;
+    }
+  }
+</style>
+
+
+<meta name="theme-color" content="">
+
+
+
+
+
+
+  
+  
+  
+
+
+
+<title>Política de reembolso | Humanospace · Otavalo, Ecuador</title>
+
+
+  <meta name="description" content="Condiciones transparentes sobre anticipos, hitos, cancelaciones y reembolsos para servicios digitales de Humanospace.">
+
+
+<link rel="preload" as="font" type="font/woff2" href="/cdn/fonts/space_grotesk/spacegrotesk_n7.175723a017c50ce7252e2f5edd0d9d599be51333.woff2" crossorigin=""><link rel="preload" as="font" type="font/woff2" href="/cdn/fonts/geist/geist_n4.6e27f20c83b0a07405328f98ff3b0be957c5d6d5.woff2" crossorigin=""><link href="/cdn/shop/t/7/assets/overflow-list.css?v=16727044177065489451795194650" as="style" rel="preload">
+<link href="/cdn/shop/t/7/assets/base.css?v=97651324172303206781795818889" rel="stylesheet" type="text/css" media="all">
+
+
+
+
+
+<script>
+      (() => {
+        let keep;
+        let painted = false;
+        let asked = false;
+        window.agencyPainted = new Promise((resolve) => (keep = resolve));
+        const both = () => {
+          if (painted && asked) requestAnimationFrame(() => requestAnimationFrame(keep));
+        };
+        
+        try {
+          new PerformanceObserver((list, watcher) => {
+            if (!list.getEntriesByName('first-contentful-paint').length) return;
+            watcher.disconnect();
+            painted = true;
+            both();
+          }).observe({ type: 'paint', buffered: true });
+        } catch (error) {
+          painted = true;
+        }
+        window.agencyPaintedNow = () => {
+          asked = true;
+          both();
+        };
+        addEventListener('load', keep, { once: true });
+        setTimeout(keep, 5000);
+        
+        const line = [];
+        let open = false;
+        let busy = false;
+        
+        const moving = () => document.documentElement.hasAttribute('data-scrolling');
+        const next = () => {
+          if (line.length && moving()) {
+            setTimeout(next, 250);
+            return;
+          }
+          const job = line.shift();
+          if (!job) {
+            busy = false;
+            return;
+          }
+          try {
+            job();
+          } catch (error) {
+            console.error(error);
+          }
+          setTimeout(next, 0);
+        };
+        const start = () => {
+          if (!open || busy || !line.length) return;
+          busy = true;
+          setTimeout(next, 0);
+        };
+        window.agencyLater = (job, front) => {
+          if (front) line.unshift(job);
+          else line.push(job);
+          start();
+        };
+        window.agencyPainted.then(() => {
+          open = true;
+          start();
+        });
+      })();
+    </script>
+
+
+<script type="importmap">{
+    "imports": {
+      "@theme/overflow-list": "/cdn/shop/t/7/assets/overflow-list.js?v=46858356770684902511795194650",
+      "@theme/component": "/cdn/shop/t/7/assets/component.js?v=175690430936884589731795194636",
+      "@theme/dialog": "/cdn/shop/t/7/assets/dialog.js?v=63938224858955938561795194636",
+      "@theme/events": "/cdn/shop/t/7/assets/events.js?v=135772705362174192731795194637",
+      "@shopify/events": "/standard-events.js",
+      "@theme/view-event-elements": "/cdn/shop/t/7/assets/view-event-elements.js?v=34258756885466567141795194651",
+      "@theme/focus": "/cdn/shop/t/7/assets/focus.js?v=60436577539430446401795194637",
+      "@theme/morph": "/cdn/shop/t/7/assets/morph.js?v=163551064521986254391795194648",
+      "@theme/paginated-list": "/cdn/shop/t/7/assets/paginated-list.js?v=71290058904108491691795194649",
+      "@theme/performance": "/cdn/shop/t/7/assets/performance.js?v=171015751390534793081795194648",
+      "@theme/product-form": "/cdn/shop/t/7/assets/product-form.js?v=182322005050512164671795194650",
+      "@theme/recently-viewed-products": "/cdn/shop/t/7/assets/recently-viewed-products.js?v=94729125001750262651795194683",
+      "@theme/scrolling": "/cdn/shop/t/7/assets/scrolling.js?v=150624857339144090701795194684",
+      "@theme/section-renderer": "/cdn/shop/t/7/assets/section-renderer.js?v=165897709872489896681795194684",
+      "@theme/utilities": "/cdn/shop/t/7/assets/utilities.js?v=23510027308312792401795818889",
+      "@theme/variant-picker": "/cdn/shop/t/7/assets/variant-picker.js?v=129568775235719593381795194650",
+      "@theme/variant-resolution": "/cdn/shop/t/7/assets/variant-resolution.js?v=69293302205961280521795194650",
+      "@theme/media-gallery": "/cdn/shop/t/7/assets/media-gallery.js?v=154207211298275592001795194649",
+      "@theme/quick-add": "/cdn/shop/t/7/assets/quick-add.js?v=167901185833023072821795194682",
+      "@theme/paginated-list-aspect-ratio": "/cdn/shop/t/7/assets/paginated-list-aspect-ratio.js?v=25254270272143792451795194650",
+      "@theme/component-cart-items": "/cdn/shop/t/7/assets/component-cart-items.js?v=127832818749408924831795194635",
+      "@theme/component-quantity-selector": "/cdn/shop/t/7/assets/component-quantity-selector.js?v=125177944711255157891795194636",
+      "@theme/sticky-add-to-cart": "/cdn/shop/t/7/assets/sticky-add-to-cart.js?v=130489688094345781431795194649",
+      "@theme/fly-to-cart": "/cdn/shop/t/7/assets/fly-to-cart.js?v=48483246440248933081795194637",
+      "@theme/scroll-container": "/cdn/shop/t/7/assets/scroll-container.js?v=127018149358875384221795540372",
+      "@theme/theme-drawer": "/cdn/shop/t/7/assets/theme-drawer.js?v=50597297055209832711795194650"
+    }
+  }</script><script src="/cdn/shop/t/7/assets/standard-actions-override.js?v=171683365447094389611795194650" type="module"></script>
+
+
+
+
+
+<link rel="modulepreload" href="/cdn/shop/t/7/assets/utilities.js?v=23510027308312792401795818889" fetchpriority="low">
+<link rel="modulepreload" href="/cdn/shop/t/7/assets/component.js?v=175690430936884589731795194636" fetchpriority="low">
+<link rel="modulepreload" href="/cdn/shop/t/7/assets/section-renderer.js?v=165897709872489896681795194684" fetchpriority="low">
+<link rel="modulepreload" href="/cdn/shop/t/7/assets/morph.js?v=163551064521986254391795194648" fetchpriority="low">
+
+
+
+<link rel="modulepreload" href="/cdn/shop/t/7/assets/focus.js?v=60436577539430446401795194637" fetchpriority="low">
+<link rel="modulepreload" href="/cdn/shop/t/7/assets/recently-viewed-products.js?v=94729125001750262651795194683" fetchpriority="low">
+<link rel="modulepreload" href="/cdn/shop/t/7/assets/scrolling.js?v=150624857339144090701795194684" fetchpriority="low">
+<link rel="modulepreload" href="/cdn/shop/t/7/assets/events.js?v=135772705362174192731795194637" fetchpriority="low">
+<script src="/cdn/shop/t/7/assets/overflow-list.js?v=46858356770684902511795194650" type="module" fetchpriority="low"></script><script src="/cdn/shop/t/7/assets/dialog.js?v=63938224858955938561795194636" type="module" fetchpriority="low"></script><script type="module">
+    const later = ["\/cdn\/shop\/t\/7\/assets\/quick-add.js?v=167901185833023072821795194682","\/cdn\/shop\/t\/7\/assets\/cart-discount.js?v=131878396574145547181795194636","\/cdn\/shop\/t\/7\/assets\/variant-picker.js?v=129568775235719593381795194650","\/cdn\/shop\/t\/7\/assets\/product-card.js?v=80689566448612614681795194649","\/cdn\/shop\/t\/7\/assets\/product-form.js?v=182322005050512164671795194650","\/cdn\/shop\/t\/7\/assets\/fly-to-cart.js?v=48483246440248933081795194637","\/cdn\/shop\/t\/7\/assets\/accordion-custom.js?v=105323356731531709191795194634","\/cdn\/shop\/t\/7\/assets\/media.js?v=147729010330982515121795194649","\/cdn\/shop\/t\/7\/assets\/product-price.js?v=179333985604099329921795194650","\/cdn\/shop\/t\/7\/assets\/product-sku.js?v=28741104639155857071795194650","\/cdn\/shop\/t\/7\/assets\/product-inventory.js?v=7173209571153411411795194650","\/cdn\/shop\/t\/7\/assets\/show-more.js?v=94563802205717136101795194684","\/cdn\/shop\/t\/7\/assets\/slideshow.js?v=139426550682216308701795194648","\/cdn\/shop\/t\/7\/assets\/layered-slideshow.js?v=138774518814230246261795194631","\/cdn\/shop\/t\/7\/assets\/anchored-popover.js?v=41103074827070742301795194638","\/cdn\/shop\/t\/7\/assets\/floating-panel.js?v=151277338116891310371795194637","\/cdn\/shop\/t\/7\/assets\/video-background.js?v=25237992823806706551795194651","\/cdn\/shop\/t\/7\/assets\/component-quantity-selector.js?v=125177944711255157891795194636","\/cdn\/shop\/t\/7\/assets\/media-gallery.js?v=154207211298275592001795194649","\/cdn\/shop\/t\/7\/assets\/rte-formatter.js?v=40306132146590816021795194683","\/cdn\/shop\/t\/7\/assets\/volume-pricing.js?v=15442793518842484731795194649","\/cdn\/shop\/t\/7\/assets\/price-per-item.js?v=10699834226661578971795194649","\/cdn\/shop\/t\/7\/assets\/volume-pricing-info.js?v=150538418000149674651795194648"];
+    later.forEach((file) => (window.agencyLater || ((job) => job()))(() => import(file)));
+  </script>
+
+<script src="/cdn/shop/t/7/assets/auto-close-details.js?v=58350291535404441581795194639" defer="defer"></script>
+
+<script>
+  const supportsNativePopover = 'popover' in HTMLElement.prototype;
+  const Theme = {
+    supportsNativePopover,
+    popoverPolyfillReady: supportsNativePopover
+      ? Promise.resolve()
+      : import("/cdn/shop/t/7/assets/popover-polyfill.js?v=119029313658895111201795194649").then(() => {}),
+    translations: {
+      placeholder_image: `Placeholder image`,
+      added: `Added`,
+      recipient_form_fields_visible: `Recipient form fields are now visible`,
+      recipient_form_fields_hidden: `Recipient form fields are now hidden`,
+      recipient_form_error: `There was an error with the form submission`,
+      items_added_to_cart_one: `1 item added to cart`,
+      items_added_to_cart_other: `{{ count }} items added to cart`,
+      cart_count: `Total items in cart`,
+    },
+    routes: {
+      cart_add_url: '/cart/add.js',
+      cart_change_url: '/cart/change',
+      cart_update_url: '/cart/update',
+      cart_url: '/cart',
+      predictive_search_url: '/search/suggest',
+      search_url: '/search',
+    },
+    template: {
+      name: '',
+    },
+  };
+</script>
+<style data-shopify="">
+@font-face {
+  font-family: Geist;
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/cdn/fonts/geist/geist_n4.6e27f20c83b0a07405328f98ff3b0be957c5d6d5.woff2") format("woff2"),
+       url("/cdn/fonts/geist/geist_n4.492f36219dd328eb9d6fa578986db9fe6d514f67.woff") format("woff");
+}
+@font-face {
+  font-family: Geist;
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("/cdn/fonts/geist/geist_n7.d1a55eaf394973a6f8fe773d87de2e2f51331d2a.woff2") format("woff2"),
+       url("/cdn/fonts/geist/geist_n7.69b158278bc5ac2dd4016704355834ad3509f9f6.woff") format("woff");
+}
+@font-face {
+  font-family: Geist;
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("/cdn/fonts/geist/geist_n5.94fa89da1755608b366e51df60b72b900e50a5c1.woff2") format("woff2"),
+       url("/cdn/fonts/geist/geist_n5.534b61175b56b7696f09dc850ab14f4755fb8071.woff") format("woff");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("/cdn/fonts/space_grotesk/spacegrotesk_n7.175723a017c50ce7252e2f5edd0d9d599be51333.woff2") format("woff2"),
+       url("/cdn/fonts/space_grotesk/spacegrotesk_n7.59d2953d36948beb643f7d8bff3f076a053d0816.woff") format("woff");
+}
+@font-face {
+  font-family: "Space Mono";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/cdn/fonts/space_mono/spacemono_n4.9ee60bbbb57a3b43dbcb22a7f53e18140cb3b40f.woff2") format("woff2"),
+       url("/cdn/fonts/space_mono/spacemono_n4.0c1ebe3659065af9a832b4a469bdd1fdc9521024.woff") format("woff");
+}
+@font-face {
+  font-family: "Space Mono";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("/cdn/fonts/space_mono/spacemono_n7.508dbd51f810465f80674aa16b57dbed9d939476.woff2") format("woff2"),
+       url("/cdn/fonts/space_mono/spacemono_n7.33dc758a163f8921951e545f3e66fea4986535cf.woff") format("woff");
+}
+@font-face {
+  font-family: "Space Mono";
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  src: url("/cdn/fonts/space_mono/spacemono_i4.41a13016ec5fad206f1052669f6b02ff17f81782.woff2") format("woff2"),
+       url("/cdn/fonts/space_mono/spacemono_i4.e97469be5415634fc512b4d32bc7c906fa49365f.woff") format("woff");
+}
+@font-face {
+  font-family: "Space Mono";
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+  src: url("/cdn/fonts/space_mono/spacemono_i7.e0b573be54b92cac9cb97a04f7ebcc9a4dbf3ef1.woff2") format("woff2"),
+       url("/cdn/fonts/space_mono/spacemono_i7.5def1ce3612b20cb691dff88b55c883f144064b2.woff") format("woff");
+}
+
+
+  :root {
+    
+    --safe-area-inset-top: env(safe-area-inset-top, 0px);
+    --safe-area-inset-right: env(safe-area-inset-right, 0px);
+    --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-area-inset-left: env(safe-area-inset-left, 0px);
+
+    
+    --sidebar-width: 25rem;
+    --theme-drawer-width: 30rem;
+    --narrow-content-width: 36rem;
+    --normal-content-width: 42rem;
+    --narrow-page-width: 90rem;
+    --normal-page-width: 120rem;
+    --wide-page-width: 150rem;
+
+    
+    --section-height-small: 15rem;
+    --section-height-medium: 25rem;
+    --section-height-large: 35rem;
+
+    @media screen and (min-width: 40em) {
+      --section-height-small: 40svh;
+      --section-height-medium: 55svh;
+      --section-height-large: 70svh;
+    }
+
+    @media screen and (min-width: 60em) {
+      --section-height-small: 50svh;
+      --section-height-medium: 65svh;
+      --section-height-large: 80svh;
+    }
+
+    
+    --letter-spacing-sm: 0.06em;
+
+    
+    --font-body--family: Geist, sans-serif;
+    --font-body--style: normal;
+    --font-body--weight: 400;
+    --font-subheading--family: Geist, sans-serif;
+    --font-subheading--style: normal;
+    --font-subheading--weight: 500;
+    --font-heading--family: "Space Grotesk", sans-serif;
+    --font-heading--style: normal;
+    --font-heading--weight: 700;
+    --font-accent--family: "Space Mono", monospace;
+    --font-accent--style: normal;
+    --font-accent--weight: 400;
+
+    
+    --font-heading--spacing: 0.25em;
+    --font-h1--spacing: var(--font-heading--spacing);
+    --font-h2--spacing: var(--font-heading--spacing);
+    --font-h3--spacing: var(--font-heading--spacing);
+    --font-h4--spacing: var(--font-heading--spacing);
+    --font-h5--spacing: var(--font-heading--spacing);
+    --font-h6--spacing: var(--font-heading--spacing);
+    --font-paragraph--spacing: 0.5em;
+
+    
+    --layer-section-background: -2;
+    --layer-lowest: -1;
+    --layer-base: 0;
+    --layer-flat: 1;
+    --layer-raised: 2;
+    --layer-heightened: 4;
+    --layer-sticky: 8;
+    --layer-window-overlay: 10;
+    --layer-header-menu: 12;
+    --layer-overlay: 16;
+    --layer-menu-drawer: 18;
+    --layer-temporary: 20;
+
+    
+    --max-width--body-normal: 32.5em;
+    --max-width--body-narrow: 22.75em;
+
+    --max-width--heading-normal: 32.5em;
+    --max-width--heading-narrow: 19.5em;
+
+    --max-width--display-normal: 13em;
+    --max-width--display-narrow: 9.75em;
+    --max-width--display-tight: 3.25em;
+
+    
+    --letter-spacing--display-tight: -0.03em;
+    --letter-spacing--display-normal: 0em;
+    --letter-spacing--display-loose: 0.03em;
+
+    --letter-spacing--heading-tight: -0.03em;
+    --letter-spacing--heading-normal: 0em;
+    --letter-spacing--heading-loose: 0.03em;
+
+    --letter-spacing--body-tight: -0.03em;
+    --letter-spacing--body-normal: 0em;
+    --letter-spacing--body-loose: 0.03em;
+
+    
+    --line-height: 1;
+
+    --line-height--display-tight: 1;
+    --line-height--display-normal: 1.1;
+    --line-height--display-loose: 1.2;
+
+    --line-height--heading-tight: 1.15;
+    --line-height--heading-normal: 1.25;
+    --line-height--heading-loose: 1.35;
+
+    --line-height--body-tight: 1.2;
+    --line-height--body-normal: 1.4;
+    --line-height--body-loose: 1.6;
+
+    
+    --font-size--paragraph: 1.0rem;--font-size--h1: clamp(3.5rem, 7.2vw, 4.5rem);--font-size--h2: clamp(2.25rem, 5.6vw, 3.5rem);--font-size--h3: 2.0rem;--font-size--h4: 1.5rem;--font-size--h5: 0.875rem;--font-size--h6: 0.75rem;--font-paragraph--weight: 400;--font-paragraph--size: var(--font-size--paragraph);--font-paragraph--family: var(--font-body--family);--font-paragraph--style: var(--font-body--style);--font-paragraph--case: ;--font-paragraph--line-height: var(--line-height--body-loose);--font-h1--weight: var(--font-heading--weight);--font-h1--letter-spacing: var(--letter-spacing--heading-tight);--font-h1--size: var(--font-size--h1);--font-h1--family: var(--font-heading--family);--font-h1--style: var(--font-heading--style);--font-h1--case: none;--font-h1--line-height: var(--line-height--display-tight);--font-h2--weight: var(--font-heading--weight);--font-h2--letter-spacing: var(--letter-spacing--heading-tight);--font-h2--size: var(--font-size--h2);--font-h2--family: var(--font-heading--family);--font-h2--style: var(--font-heading--style);--font-h2--case: none;--font-h2--line-height: var(--line-height--display-tight);--font-h3--weight: var(--font-heading--weight);--font-h3--letter-spacing: var(--letter-spacing--heading-tight);--font-h3--size: var(--font-size--h3);--font-h3--family: var(--font-heading--family);--font-h3--style: var(--font-heading--style);--font-h3--case: none;--font-h3--line-height: var(--line-height--display-normal);--font-h4--weight: var(--font-heading--weight);--font-h4--letter-spacing: var(--letter-spacing--heading-normal);--font-h4--size: var(--font-size--h4);--font-h4--family: var(--font-heading--family);--font-h4--style: var(--font-heading--style);--font-h4--case: none;--font-h4--line-height: var(--line-height--display-tight);--font-h5--weight: var(--font-subheading--weight);--font-h5--letter-spacing: var(--letter-spacing--heading-normal);--font-h5--size: var(--font-size--h5);--font-h5--family: var(--font-subheading--family);--font-h5--style: var(--font-subheading--style);--font-h5--case: none;--font-h5--line-height: var(--line-height--display-loose);--font-h6--weight: var(--font-subheading--weight);--font-h6--letter-spacing: var(--letter-spacing--heading-normal);--font-h6--size: var(--font-size--h6);--font-h6--family: var(--font-subheading--family);--font-h6--style: var(--font-subheading--style);--font-h6--case: none;--font-h6--line-height: var(--line-height--display-loose);
+
+    
+    --font-size--3xs: 0.625rem;
+    --font-size--2xs: 0.75rem;
+    --font-size--xs: 0.8125rem;
+    --font-size--sm: 0.875rem;
+    --font-size--md: 1rem;
+    --font-size--lg: 1.125rem;
+    --font-size--xl: 1.25rem;
+    --font-size--2xl: 1.5rem;
+    --font-size--3xl: 2rem;
+    --font-size--4xl: 2.5rem;
+    --font-size--5xl: 3rem;
+    --font-size--6xl: 3.5rem;
+
+    
+    --menu-font-sm--size: 0.875rem;
+    --menu-font-sm--line-height: calc(1.1 + 0.5 * min(16 / 14));
+    --menu-font-md--size: 1rem;
+    --menu-font-md--line-height: calc(1.1 + 0.5 * min(16 / 16));
+    --menu-font-xl--size: 1.25rem;
+    --menu-font-xl--line-height: calc(1.1 + 0.5 * min(16 / 20));
+    --menu-font-2xl--size: 1.75rem;
+    --menu-font-2xl--line-height: calc(1.1 + 0.5 * min(16 / 28));
+
+    
+    --color-error: #8B0000;
+    --color-success: #006400;
+    --color-white: #FFFFFF;
+    --color-white-rgb: 255 255 255;
+    --color-instock: #3ED660;
+    --color-lowstock: #EE9441;
+    --color-outofstock: #C8C8C8;
+
+    
+    --opacity-5: 0.05;
+    --opacity-8: 0.08;
+    --opacity-10: 0.1;
+    --opacity-15: 0.15;
+    --opacity-20: 0.2;
+    --opacity-25: 0.25;
+    --opacity-30: 0.3;
+    --opacity-40: 0.4;
+    --opacity-50: 0.5;
+    --opacity-60: 0.6;
+    --opacity-70: 0.7;
+    --opacity-80: 0.8;
+    --opacity-85: 0.85;
+    --opacity-90: 0.9;
+    --opacity-subdued-text: 0.8;
+    --opacity-muted-text: 0.6;
+
+    --shadow-button: 0 2px 3px rgb(0 0 0 / 20%);
+    --gradient-image-overlay: linear-gradient(to top, rgb(0 0 0 / 0.5), transparent);
+
+    
+    --margin-3xs: 0.125rem;
+    --margin-2xs: 0.3rem;
+    --margin-xs: 0.5rem;
+    --margin-sm: 0.7rem;
+    --margin-md: 0.8rem;
+    --margin-lg: 1rem;
+    --margin-xl: 1.25rem;
+    --margin-2xl: 1.5rem;
+    --margin-4xl: 2rem;
+    --margin-6xl: 5rem;
+
+
+    --padding-3xs: 0.125rem;
+    --padding-2xs: 0.25rem;
+    --padding-xs: 0.5rem;
+    --padding-sm: 0.7rem;
+    --padding-md: 0.8rem;
+    --padding-lg: 1rem;
+    --padding-xl: 1.25rem;
+    --padding-2xl: 1.5rem;
+    --padding-3xl: 1.75rem;
+    --padding-4xl: 2rem;
+    --padding-5xl: 3rem;
+    --padding-6xl: 4rem;
+
+    --gap-3xs: 0.125rem;
+    --gap-2xs: 0.3rem;
+    --gap-xs: 0.5rem;
+    --gap-sm: 0.7rem;
+    --gap-md: 0.9rem;
+    --gap-lg: 1rem;
+    --gap-xl: 1.25rem;
+    --gap-2xl: 2rem;
+    --gap-3xl: 3rem;
+
+    --spacing-scale-md: 0.7;
+    --spacing-scale-default: 1.0;
+
+    
+    --checkout-button-gap: 10px;
+
+    
+    --style-border-width: 1px;
+    --style-border-radius-xs: 0.2rem;
+    --style-border-radius-sm: 0.6rem;
+    --style-border-radius-md: 0.8rem;
+    --style-border-radius-50: 50%;
+    --style-border-radius-lg: 1rem;
+    --style-border-radius-pills: 40px;
+    --style-border-radius-inputs: 4px;
+    --style-border-radius-buttons-primary: 100px;
+    --style-border-radius-buttons-secondary: 100px;
+    --style-border-width-primary: 0px;
+    --style-border-width-secondary: 1px;
+    --style-border-width-inputs: 1px;
+    --style-border-radius-popover: 14px;
+    --style-border-popover: 1px solid #DFDFDF;
+    --style-border-drawer: 1px solid rgba(255,255,255,0.12);
+    --style-border-swatch-opacity: 10%;
+    --style-border-swatch-width: 1px;
+    --style-border-swatch-style: solid;
+
+    
+    --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+    --ease-out-quad: cubic-bezier(0.32, 0.72, 0, 1);
+    --animation-speed-fast: 0.0625s;
+    --animation-speed: 0.125s;
+    --animation-speed-slow: 0.2s;
+    --animation-speed-medium: 0.15s;
+    --animation-easing: ease-in-out;
+    --drawer-animation-speed: 0.2s;
+    --animation-values: var(--animation-speed) var(--animation-easing);
+    --animation-timing-hover: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --animation-timing-active: cubic-bezier(0.5, 0, 0.75, 0);
+    --animation-timing-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --animation-timing-default: cubic-bezier(0, 0, 0.2, 1);
+    --animation-timing-fade-in: cubic-bezier(0.16, 1, 0.3, 1);
+    --animation-timing-fade-out: cubic-bezier(0.4, 0, 0.2, 1);
+    
+    --spring-d300-b0-easing: linear(0, 0.0033 0.81%, 0.027 2.42%, 0.0916 4.84%, 0.4745 15.32%, 0.6422 20.97%, 0.7175, 0.7789, 0.8283 30.64%, 0.876, 0.9111 38.71%, 0.941, 0.9611 48.39%, 0.9707, 0.978 54.84%, 0.9885 62.1%, 0.9949 70.97%, 0.9982 82.26%, 0.9997 100%);
+    --spring-d300-b0-duration: 0.4980s;
+    --spring-d280-b0-easing: linear(0, 0.0044, 0.0164 1.85%, 0.085 4.63%, 0.4571 14.81%, 0.575 18.52%, 0.6505, 0.7148 24.07%, 0.7849, 0.8393, 0.8809 35.18%, 0.9189, 0.9453 44.44%, 0.9662, 0.9793 55.55%, 0.9894 62.95%, 0.995 71.28%, 0.9982 82.39%, 0.9997 99.98%);
+    --spring-d280-b0-duration: 0.4648s;
+    --spring-d220-b0-easing: linear(
+      0,
+      0.0093 1.37%,
+      0.0696 4.12%,
+      0.4667 15.09%,
+      0.6322 20.58%,
+      0.6986 23.32%,
+      0.7793 27.44%,
+      0.8219 30.18%,
+      0.8721,
+      0.9089 38.42%,
+      0.9427,
+      0.9644,
+      0.978 54.88%,
+      0.9881 61.74%,
+      0.9944 69.97%,
+      0.998 80.95%,
+      0.9996 98.78%
+    );
+    --spring-d220-b0-duration: 0.3818s;
+    --spring-d180-b0-easing: linear(0, 0.0234, 0.0805 4.48%, 0.4865 15.68%, 0.6211 20.16%, 0.7696 26.88%, 0.8064 29.12%, 0.8646, 0.9063, 0.9358, 0.9563 47.04%, 0.9757, 0.9867 60.48%, 0.9941 69.44%, 0.9979 80.64%, 0.9996 98.56%);
+    --spring-d180-b0-duration: 0.2988s;
+
+    
+    
+    --view-transition-old-main-content: var(--animation-speed) var(--animation-easing) both fadeOut;
+
+    
+    --view-transition-new-main-content: var(--animation-speed) var(--animation-easing) both fadeIn, var(--animation-speed) var(--animation-easing) both slideInTopViewTransition;
+
+    
+    --focus-outline-width: 0.09375rem;
+    --focus-outline-offset: 0.2em;
+
+    
+    --badge-rectangle-padding-block: 1px;
+    --badge-rectangle-padding-inline: 6px;
+    @media screen and (min-width: 750px) {
+      --badge-rectangle-padding-block: 4px;
+      --badge-rectangle-padding-inline: 10px;
+    }
+
+    
+    --icon-size-2xs: 0.6rem;
+    --icon-size-xs: 0.85rem;
+    --icon-size-sm: 1.25rem;
+    --icon-size-md: 1.375rem;
+    --icon-size-lg: 1.5rem;
+    --icon-stroke-width: 1.5px;
+
+    
+    --input-padding-y: 0.8rem;
+    --input-padding-x: 0.8rem;
+    --input-padding: var(--input-padding-y) var(--input-padding-x);
+    --input-box-shadow-width: var(--style-border-width-inputs);
+    --input-box-shadow: 0 0 0 var(--input-box-shadow-width) var(--color-input-border);
+    --input-box-shadow-focus: 0 0 0 calc(var(--input-box-shadow-width) + 0.5px) var(--color-input-border);
+    --input-disabled-background-color: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+    --input-disabled-border-color: rgb(var(--color-foreground-rgb) / var(--opacity-5));
+    --input-disabled-text-color: rgb(var(--color-foreground-rgb) / var(--opacity-50));
+    --input-textarea-min-height: 3.4375rem;
+
+    
+    --checkbox-size: 1.375rem;
+    --checkbox-border-radius: 0.4375rem;
+    --checkbox-border: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-35-55));
+    --checkbox-label-padding: 0.5rem;
+
+    @media screen and (min-width: 750px) {
+      --checkbox-size: 1rem;
+      --checkbox-border-radius: 0.3125rem;
+      --checkbox-label-padding: 0.375rem;
+    }
+
+    
+    --button-size-md: 2.25rem;
+    --button-size: var(--minimum-touch-target);
+    --button-padding-inline: 1.5rem;
+    --button-padding-block: 1rem;
+
+    
+--button-font-family-primary: var(--font-body--family);
+    --button-font-family-secondary: var(--font-body--family);
+    --button-font-style-primary: var(--font-paragraph--style);
+    --button-font-style-secondary: var(--font-paragraph--style);
+    --button-font-weight-primary: var(--font-paragraph--weight);
+    --button-font-weight-secondary: var(--font-paragraph--weight);
+
+    
+    --button-text-case-primary: default;
+    --button-text-case-secondary: default;
+
+    
+    --border-color: rgb(var(--color-border-rgb) / var(--opacity-50));
+    --border-width-sm: 1px;
+    --border-radius-sm: 0.25rem;
+
+    
+    --drawer-header-desktop-top: 0rem;
+    --drawer-padding: calc(var(--padding-sm) + 0.4375rem);
+    --drawer-height: 100dvh;
+    --drawer-width: 95vw;
+    --drawer-max-width: 31.25rem;
+
+    
+    --variant-picker-swatch-width-unitless: 34;
+    --variant-picker-swatch-height-unitless: 34;
+    --variant-picker-swatch-width: 34px;
+    --variant-picker-swatch-height: 34px;
+    --variant-picker-swatch-radius: 32px;
+    --variant-picker-border-width: 1px;
+    --variant-picker-border-style: solid;
+    --variant-picker-border-opacity: 10%;
+
+    
+    --variant-picker-button-radius: 14px;
+    --variant-picker-button-border-width: 1px;
+    --variant-option-label-color: var(--color, var(--color-foreground));
+
+    
+    --slideshow-controls-icon: 2rem;
+    --peek-next-slide-size: 3rem;
+
+    
+    --backdrop-opacity: 0.15;
+    --backdrop-color-rgb: var(--color-shadow-rgb);
+    --minimum-touch-target: 2.75rem;
+    --disabled-opacity: 0.5;
+    --skeleton-opacity: 0.025;
+
+    
+
+    
+    --height-buy-buttons: calc(var(--padding-lg) * 2 + var(--icon-size-sm));
+
+    
+    --card-width-small: 10rem;
+
+    --height-small: 10rem;
+
+    @media screen and (min-width: 750px) {
+      --height-small: 17.5rem;
+    }
+
+    
+    --modal-max-height: 65dvh;
+    --quick-add-modal-height: min(38.5rem, 96vh);
+    
+    --quick-add-modal-width: min(
+      54rem,
+      calc(100vw - 2 * max(2vw, var(--safe-area-inset-left), var(--safe-area-inset-right)))
+    );
+    --quick-add-modal-gallery-width: 24rem;
+
+    
+    --card-bg-hover: rgb(var(--color-foreground-rgb) / var(--opacity-5));
+    --card-border-hover: rgb(var(--color-foreground-rgb) / var(--opacity-30));
+    --card-border-focus: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+
+    
+    --cart-primary-font-family: var(--font-body--family);
+    --cart-primary-font-style: var(--font-body--style);
+    --cart-primary-font-weight: var(--font-body--weight);
+    --cart-secondary-font-family: var(--font-subheading--family);
+    --cart-secondary-font-style: var(--font-subheading--style);
+    --cart-secondary-font-weight: var(--font-subheading--weight);
+  }
+
+  .custom-color-quick-add {
+    --quick-add-background: #ffffff;
+    --quick-add-foreground: #151515;
+  }
+</style>
+
+
+
+
+
+
+  <style data-shopify="">
+    .color-custom-popover,
+    .color-custom-popover .text-block {
+      
+      --color-background: #ffffff;
+      --color-background-rgb: 255 255 255;
+
+      
+      
+--opacity-5-15: 0.05; --opacity-10-25: 0.1; --opacity-35-55: 0.35; --opacity-40-60:
+0.4; --opacity-30-60: 0.3; --opacity-60: 0.6;
+
+
+      
+        
+        --color: #151515;
+        --color-rgb: 21 21 21;
+        --color-foreground: #151515;
+        --color-foreground-rgb: 21 21 21;
+        --color-foreground-muted: rgb(21 21 21 / var(--opacity-muted-text));
+        --color-foreground-subdued: rgb(21 21 21 / var(--opacity-subdued-text));
+        --color-border: #DFDFDF;
+        --color-border-rgb: 223 223 223;
+      
+    }
+
+    
+      .color-custom-popover {
+        
+        --input-disabled-background-color: rgb(21 21 21 / var(--opacity-10));
+        --input-disabled-border-color: rgb(21 21 21 / var(--opacity-5));
+        --input-disabled-text-color: rgb(21 21 21 / var(--opacity-50));
+        --checkbox-border: 1px solid rgb(21 21 21 / var(--opacity-35-55));
+      }
+    
+
+    .color-custom-popover {
+      color: var(--color, var(--color-foreground));
+      background-color: var(--color-background);
+    }
+  </style>
+
+
+
+
+
+
+
+
+  <style data-shopify="">
+    .color-custom-drawer,
+    .color-custom-drawer .text-block {
+      
+      --color-background: #161616;
+      --color-background-rgb: 22 22 22;
+
+      
+      
+--opacity-5-15: 0.15; --opacity-10-25: 0.25; --opacity-35-55: 0.55; --opacity-40-60:
+0.6; --opacity-30-60: 0.6; --opacity-60: 0.6;
+
+
+      
+        
+        --color: #ffffff;
+        --color-rgb: 255 255 255;
+        --color-foreground: #ffffff;
+        --color-foreground-rgb: 255 255 255;
+        --color-foreground-muted: rgb(255 255 255 / var(--opacity-muted-text));
+        --color-foreground-subdued: rgb(255 255 255 / var(--opacity-subdued-text));
+        --color-border: rgba(255,255,255,0.12);
+        --color-border-rgb: 255 255 255;
+      
+    }
+
+    
+      .color-custom-drawer {
+        
+        --input-disabled-background-color: rgb(255 255 255 / var(--opacity-10));
+        --input-disabled-border-color: rgb(255 255 255 / var(--opacity-5));
+        --input-disabled-text-color: rgb(255 255 255 / var(--opacity-50));
+        --checkbox-border: 1px solid rgb(255 255 255 / var(--opacity-35-55));
+      }
+    
+
+    .color-custom-drawer {
+      color: var(--color, var(--color-foreground));
+      background-color: var(--color-background);
+    }
+  </style>
+
+
+
+
+
+
+
+
+  <style data-shopify="">
+    .color-custom-badge-sale,
+    .color-custom-badge-sale .text-block {
+      
+      --color-background: #ffffff;
+      --color-background-rgb: 255 255 255;
+
+      
+      
+--opacity-5-15: 0.05; --opacity-10-25: 0.1; --opacity-35-55: 0.35; --opacity-40-60:
+0.4; --opacity-30-60: 0.3; --opacity-60: 0.6;
+
+
+      
+        
+        --color: #151515;
+        --color-rgb: 21 21 21;
+        --color-foreground: #151515;
+        --color-foreground-rgb: 21 21 21;
+        --color-foreground-muted: rgb(21 21 21 / var(--opacity-muted-text));
+        --color-foreground-subdued: rgb(21 21 21 / var(--opacity-subdued-text));
+        --color-border: #151515;
+        --color-border-rgb: 21 21 21;
+      
+    }
+
+    
+      .color-custom-badge-sale {
+        
+        --input-disabled-background-color: rgb(21 21 21 / var(--opacity-10));
+        --input-disabled-border-color: rgb(21 21 21 / var(--opacity-5));
+        --input-disabled-text-color: rgb(21 21 21 / var(--opacity-50));
+        --checkbox-border: 1px solid rgb(21 21 21 / var(--opacity-35-55));
+      }
+    
+
+    .color-custom-badge-sale {
+      color: var(--color, var(--color-foreground));
+      background-color: var(--color-background);
+    }
+  </style>
+
+
+
+
+
+
+
+
+  <style data-shopify="">
+    .color-custom-badge-sold-out,
+    .color-custom-badge-sold-out .text-block {
+      
+      --color-background: #eef1ea;
+      --color-background-rgb: 238 241 234;
+
+      
+      
+--opacity-5-15: 0.05; --opacity-10-25: 0.1; --opacity-35-55: 0.35; --opacity-40-60:
+0.4; --opacity-30-60: 0.3; --opacity-60: 0.6;
+
+
+      
+        
+        --color: #151515;
+        --color-rgb: 21 21 21;
+        --color-foreground: #151515;
+        --color-foreground-rgb: 21 21 21;
+        --color-foreground-muted: rgb(21 21 21 / var(--opacity-muted-text));
+        --color-foreground-subdued: rgb(21 21 21 / var(--opacity-subdued-text));
+        --color-border: #151515;
+        --color-border-rgb: 21 21 21;
+      
+    }
+
+    
+      .color-custom-badge-sold-out {
+        
+        --input-disabled-background-color: rgb(21 21 21 / var(--opacity-10));
+        --input-disabled-border-color: rgb(21 21 21 / var(--opacity-5));
+        --input-disabled-text-color: rgb(21 21 21 / var(--opacity-50));
+        --checkbox-border: 1px solid rgb(21 21 21 / var(--opacity-35-55));
+      }
+    
+
+    .color-custom-badge-sold-out {
+      color: var(--color, var(--color-foreground));
+      background-color: var(--color-background);
+    }
+  </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style data-shopify="">
+  
+  :root {
+    --color-background: #ffffff;
+    --color-background-rgb: 255 255 255;
+    --color-foreground: #151515;
+    --color-foreground-rgb: 21 21 21;
+    --color-border: #151515;
+    --color-border-rgb: 21 21 21;
+    --palette-lightest: #ffffff;
+    --palette-lightest-rgb: 255 255 255;
+    --palette-darkest: #151515;
+    --palette-darkest-rgb: 21 21 21;
+    
+--opacity-5-15: 0.05; --opacity-10-25: 0.1; --opacity-35-55: 0.35; --opacity-40-60:
+0.4; --opacity-30-60: 0.3; --opacity-60: 0.6;
+
+
+    --color-primary-button-text: rgb(13 13 13 / 1.0);
+    --color-primary-button-background: rgb(125 255 176 / 1.0);
+    --color-primary-button-border: rgb(125 255 176 / 1.0);
+    --color-primary-button-focus-outline: rgb(125 255 176);
+    --color-primary-button-hover-text: rgb(21 21 21 / 1.0);
+    --color-primary-button-hover-background: #64ffa1;
+    --color-primary-button-hover-border: #64ffa1;
+
+    --color-secondary-button-text: rgb(21 21 21 / 1.0);
+    --color-secondary-button-background: rgb(0 0 0 / 0.0);
+    --color-secondary-button-border: rgb(21 21 21 / 1.0);
+    --color-secondary-button-hover-text: rgb(21 21 21 / 1.0);
+    --color-secondary-button-hover-background: rgba(0, 0, 0, 0.15);
+    --color-secondary-button-hover-border: #3b3b3b;
+
+    --color-input-background: rgb(255 255 255 / 1.0);
+    --color-input-text: rgb(51 51 51 / 1.0);
+    --color-input-text-rgb: 51 51 51;
+    --color-input-border: rgb(223 223 223 / 1.0);
+
+    --color-variant-background: rgb(255 255 255 / 1.0);
+    --color-variant-border: rgb(223 223 223 / 1.0);
+    --color-variant-text: rgb(21 21 21 / 1.0);
+    --color-variant-text-rgb: 21 21 21;
+    --color-variant-hover-background: #f2f2f2;
+    --color-variant-hover-text: rgb(21 21 21 / 1.0);
+    --color-variant-hover-border: #d2d2d2;
+
+    --color-selected-variant-background: rgb(21 21 21 / 1.0);
+    --color-selected-variant-border: rgb(21 21 21 / 1.0);
+    --color-selected-variant-text: rgb(255 255 255 / 1.0);
+    --color-selected-variant-text-rgb: 255 255 255;
+    --color-selected-variant-hover-background: #3b3b3b;
+    --color-selected-variant-hover-text: rgb(255 255 255 / 1.0);
+    --color-selected-variant-hover-border: #3b3b3b;
+
+    --input-disabled-background-color: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+    --input-disabled-border-color: rgb(var(--color-foreground-rgb) / var(--opacity-5-15));
+    --input-disabled-text-color: rgb(var(--color-foreground-rgb) / var(--opacity-50));
+    --color-foreground-muted: rgb(var(--color-rgb, var(--color-foreground-rgb)) / var(--opacity-muted-text));
+    --color-foreground-subdued: rgb(var(--color-rgb, var(--color-foreground-rgb)) / var(--opacity-subdued-text));
+    --color-drawer-shadow-rgb: ;
+    --color-popover-shadow-rgb: 21 21 21;
+
+    
+    
+    
+      --shadow-blur: 20px;
+      --shadow-popover: 0px 4px 20px rgb(var(--color-popover-shadow-rgb) / var(--opacity-15));
+    
+  }
+
+  body {
+    color: var(--color-foreground);
+    background-color: var(--color-background);
+  }
+</style>
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="shopify-accelerated-checkout-cart">
+        #shopify-buyer-consent {
+  margin-top: 1em;
+  display: inline-block;
+  width: 100%;
+}
+
+#shopify-buyer-consent.hidden {
+  display: none;
+}
+
+#shopify-subscription-policy-button {
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: underline;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+#shopify-subscription-policy-button::before {
+  box-shadow: none;
+}
+
+      </style>
+<link rel="compression-dictionary" href="/cdn/shop/t/7/compiled_assets/styles-6863f35168.css" crossorigin="anonymous">
+<link rel="stylesheet" media="screen" href="/cdn/shop/t/7/compiled_assets/styles-e2b70332f3.css" crossorigin="anonymous">
+
+      <style>
+      :root {
+        --agency-stars: url('/cdn/shop/t/7/assets/star-field.svg?v=35862073261254719691795194649');
+        --agency-dust: url('/cdn/shop/t/7/assets/star-dust.svg?v=161595927607217805521795194649');
+      }
+
+      
+      html,
+      body[class] {
+        background-color: #161616;
+      }@media (min-width: 1921px) {
+        html {
+          font-size: max(100%, min(0.83334vw, 1.48149vh));
+        }
+      }
+    </style><script type="module">
+  (window.agencyLater || ((job) => job()))(() => import("\/cdn\/shop\/t\/7\/assets\/agency-liquid.js?v=166560831730776534111795277060"));
+</script>
+
+<meta name="agency-three" content="/cdn/shop/t/7/assets/three.module.min.js?v=11382840531171425291795194651">
+    
+
+  
+
+
+
+
+
+
+
+<script src="/demo.js"></script><link rel="icon" href="/humanospace/orbita.svg"><link rel="stylesheet" href="/humanospace/brand.css"><script defer="" src="/humanospace/brand.js"></script><link rel="stylesheet" href="/humanospace/visual.css"><script defer="" src="/humanospace/gravity.js"></script><script defer="" src="/humanospace/moon.js"></script><link rel="stylesheet" href="/humanospace/pages.css"><link rel="canonical" href="https://humanospace.com/policies/refund-policy/"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="Humanospace"><meta property="og:locale" content="es_EC"><meta property="og:type" content="website"><meta property="og:url" content="https://humanospace.com/policies/refund-policy/"><meta property="og:title" content="Política de reembolso | Humanospace · Otavalo, Ecuador"><meta property="og:description" content="Condiciones transparentes sobre anticipos, hitos, cancelaciones y reembolsos para servicios digitales de Humanospace."><meta property="og:image" content="https://humanospace.com/humanospace/panorama.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Política de reembolso | Humanospace · Otavalo, Ecuador"><meta name="twitter:description" content="Condiciones transparentes sobre anticipos, hitos, cancelaciones y reembolsos para servicios digitales de Humanospace."><meta name="twitter:image" content="https://humanospace.com/humanospace/panorama.jpg"></head><body class="page-width-narrow card-hover-effect-none hs-subpage" data-template=""><div class="hs-ambient-moon" aria-hidden="true"><img src="/humanospace/luna-giratoria.jpg" alt="" decoding="async" srcset="/humanospace/luna-640.webp 640w, /humanospace/luna-1024.webp 1024w" width="1024" height="1024" sizes="(max-width: 640px) 95vw, 850px" fetchpriority="low"></div><a class="skip-to-content-link button-secondary" href="#MainContent">
+  Saltar al contenido
+</a>
+
+
+
+
+    
+
+<theme-drawer id="chat-drawer">
+  <dialog ref="panel" class="theme-drawer__dialog chat-drawer">
+    <shopify-chat mode="standalone" mode-switch=""></shopify-chat>
+  </dialog>
+</theme-drawer>
+
+
+
+
+
+
+    <div class="page-wrapper">
+      <div id="header-group"><!-- BEGIN sections: header-group -->
+<div id="shopify-section-sections--28648530051307__header_announcements_9jGBFp" class="shopify-section shopify-section-group-header-group">
+
+
+
+
+
+
+
+
+  <style data-shopify="">
+    .color-custom-sections--28648530051307__header_announcements_9jGBFp,
+    .color-custom-sections--28648530051307__header_announcements_9jGBFp .text-block {
+      
+      --color-background: #161616;
+      --color-background-rgb: 22 22 22;
+
+      
+      
+--opacity-5-15: 0.15; --opacity-10-25: 0.25; --opacity-35-55: 0.55; --opacity-40-60:
+0.6; --opacity-30-60: 0.6; --opacity-60: 0.6;
+
+
+      
+        
+        --color: var(--palette-lightest);
+        --color-rgb: var(--palette-lightest-rgb);
+        --color-foreground: var(--palette-lightest);
+        --color-foreground-rgb: var(--palette-lightest-rgb);
+        --color-foreground-muted: rgb(var(--palette-lightest-rgb) / var(--opacity-muted-text));
+        --color-foreground-subdued: rgb(var(--palette-lightest-rgb) / var(--opacity-subdued-text));
+        --color-border: var(--palette-lightest);
+        --color-border-rgb: var(--palette-lightest-rgb);
+      
+    }
+
+    
+      .color-custom-sections--28648530051307__header_announcements_9jGBFp {
+        
+        --input-disabled-background-color: rgb(var(--palette-lightest-rgb) / var(--opacity-10));
+        --input-disabled-border-color: rgb(var(--palette-lightest-rgb) / var(--opacity-5));
+        --input-disabled-text-color: rgb(var(--palette-lightest-rgb) / var(--opacity-50));
+        --checkbox-border: 1px solid rgb(var(--palette-lightest-rgb) / var(--opacity-35-55));
+      }
+    
+
+    .color-custom-sections--28648530051307__header_announcements_9jGBFp {
+      color: var(--color, var(--color-foreground));
+      background-color: var(--color-background);
+    }
+  </style>
+
+
+
+<div class="section-background color-custom-sections--28648530051307__header_announcements_9jGBFp"></div>
+<aside class="announcement-bar spacing-style section section--page-width color-custom-sections--28648530051307__header_announcements_9jGBFp announcement-bar--hide-mobile announcement-bar--hide-desktop" style="--padding-block-start: 0.625rem; --padding-block-end:0.625rem; --padding-inline-start:0.0rem; --padding-inline-end:0.0rem;
+; --border-bottom-width: 0px; --color-border: #DFDFDF;">
+  
+
+  <announcement-bar-component class="announcement-bar__slider">
+    
+
+    <div class="announcement-bar__slides">
+      
+
+
+
+<slideshow-slide ref="slides[]" class="
+      announcement-bar__slide
+      text-block
+      text-block--AckNkejlzSzlqU2MrN__announcement_BxgCk9
+      text-block--align-center
+      text-block--full-width
+      custom-typography
+      custom-font-size
+      
+    " style="
+      
+--font-size: 0.75rem;      --font-weight: var(--font-subheading--weight);--font-family: var(--font-subheading--family);    --text-transform: none;    --text-wrap: pretty;          --line-height: var(--line-height--body-);        --letter-spacing: var(--letter-spacing--body-normal);
+      
+      --width: 100%;
+      --text-align: center;
+      --line-height: 1;
+    " aria-hidden="false">
+    <p class="announcement-bar__text">Humanospace · Diseño y desarrollo web en Otavalo, Ecuador</p>
+
+    
+  </slideshow-slide>
+
+    </div>
+  </announcement-bar-component>
+</aside>
+
+
+
+
+</div><header id="shopify-section-sections--28648530051307__header_section" class="shopify-section shopify-section-group-header-group header-section">
+
+
+
+
+
+
+<div class="agency-shooting" aria-hidden="true"><span></span><span></span></div>
+<header-component id="header-component" class="header" data-theme-color="rgb(22 22 22)" data-bubble-style="default" sticky="always" data-skip-node-update="" data-scroll-direction="none" data-header-rows="single" style="
+    --color-background-top-row: rgba(22 22 22 / 1.0);
+    --color-background-bottom-row: rgba(255 255 255 / 1.0);
+    --color-cta-background: #7DFFB0;
+    --color-cta-text: #0D0D0D;
+    
+    
+      --cart-bubble-background: var(--palette-lightest);
+      --cart-bubble-text: #161616;
+    
+    
+  ">
+  <div class="header__underlay"></div>
+    
+
+    
+
+    
+    
+      <div class="header__row header__row--top color-#161616 section section--full-width-margin section--page-width color-custom-top-sections--28648530051307__header_section" ref="headerRowTop" style="--border-bottom-width: 0px; --border-bottom-width-mobile: 0px; --border-bottom-color-mobile: var(--color-border);">
+        <div class="header__columns spacing-style">
+          
+      
+        
+
+
+
+
+  <style data-shopify="">
+    .color-custom-top-sections--28648530051307__header_section,
+    .color-custom-top-sections--28648530051307__header_section .text-block {
+      
+      --color-background: #161616;
+      --color-background-rgb: 22 22 22;
+
+      
+      
+--opacity-5-15: 0.15; --opacity-10-25: 0.25; --opacity-35-55: 0.55; --opacity-40-60:
+0.6; --opacity-30-60: 0.6; --opacity-60: 0.6;
+
+
+      
+        
+        --color: var(--palette-lightest);
+        --color-rgb: var(--palette-lightest-rgb);
+        --color-foreground: var(--palette-lightest);
+        --color-foreground-rgb: var(--palette-lightest-rgb);
+        --color-foreground-muted: rgb(var(--palette-lightest-rgb) / var(--opacity-muted-text));
+        --color-foreground-subdued: rgb(var(--palette-lightest-rgb) / var(--opacity-subdued-text));
+        --color-border: var(--palette-lightest);
+        --color-border-rgb: var(--palette-lightest-rgb);
+      
+    }
+
+    
+      .color-custom-top-sections--28648530051307__header_section {
+        
+        --input-disabled-background-color: rgb(var(--palette-lightest-rgb) / var(--opacity-10));
+        --input-disabled-border-color: rgb(var(--palette-lightest-rgb) / var(--opacity-5));
+        --input-disabled-text-color: rgb(var(--palette-lightest-rgb) / var(--opacity-50));
+        --checkbox-border: 1px solid rgb(var(--palette-lightest-rgb) / var(--opacity-35-55));
+      }
+    
+
+    .color-custom-top-sections--28648530051307__header_section {
+      color: var(--color, var(--color-foreground));
+      background-color: var(--color-background);
+    }
+  </style>
+
+
+      
+      
+<div class="header__column header__column--left" data-testid="header-top-left">
+      
+        
+          
+              
+
+
+
+
+<a href="/" class="size-style spacing-style header-logo" style="
+    --size-style-width: ;--size-style-height: ;
+    --padding-block-start: 0.0rem;--padding-block-end: 0.0rem;
+    --font-family: var(--font-body--family);
+    --font-style: var(--font-body--style);
+    --font-weight: 600;
+  ">
+  
+
+  <span data-testid="header-logo">
+    <img class="hs-logo hs-head" alt="Humanospace" src="/humanospace/humano-space.svg"><script>
+    (() => {
+      if (window.__blLogo) return; window.__blLogo = true;
+      const root = document.documentElement;
+      
+      try {
+        if (!sessionStorage.getItem('bl-logo-intro')) {
+          root.setAttribute('data-logo-intro', '');
+          sessionStorage.setItem('bl-logo-intro', '1');
+        }
+      } catch (e) {}
+      
+      let asked = 0;
+      let wrap = null;
+      const check = () => {
+        asked = 0;
+        wrap = wrap || document.querySelector('.page-wrapper');
+        const y = Math.max(window.scrollY || 0, wrap ? wrap.scrollTop : 0);
+        root.toggleAttribute('data-logo-icon', y > 60);
+      };
+      addEventListener('scroll', (event) => {
+        const from = event.target;
+        const page = from === document || (from instanceof Element && from.classList.contains('page-wrapper'));
+        if (page && !asked) asked = requestAnimationFrame(check);
+      }, { passive: true, capture: true });
+      check();
+    })();
+  </script>
+  <style>
+    
+    @media screen and (min-width: 990px) {
+      .bl-logo.header-logo__image {
+        --bl-logo-tall: clamp(2rem, 2.6vw, 2.75rem);
+        height: var(--bl-logo-tall);
+        width: calc(var(--bl-logo-tall) * 180 / 46);
+      }
+    }
+
+    
+    .bl-logo { overflow: visible; animation: bl-float 5s ease-in-out infinite; }
+    
+    .bl-logo .bl-l { transform-box: fill-box; transform-origin: 0 100%; }
+    :root[data-logo-intro] .bl-logo .bl-l {
+      animation: bl-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation-delay: calc(0.15s + var(--i) * 0.06s);
+    }
+    
+    .bl-logo .bl-l {
+      transition:
+        transform 0.42s cubic-bezier(0.6, 0, 0.3, 1) calc(0.3s + var(--i) * 0.045s),
+        opacity 0.28s ease calc(0.3s + var(--i) * 0.045s);
+    }
+    @keyframes bl-pop {
+      0% { transform: translateY(70%) scale(0.4) rotate(-12deg); opacity: 0; }
+      100% { transform: none; opacity: 1; }
+    }
+    
+    :root[data-logo-icon] .bl-logo .bl-l {
+      animation: none;
+      opacity: 0;
+      transform: scaleX(0) translateY(20%);
+      transition-delay: calc((6 - var(--i)) * 0.045s);
+    }
+    
+    .bl-logo .bl-mark-line {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 0.9;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.6, 0, 0.3, 1);
+    }
+    :root[data-logo-icon] .bl-logo .bl-mark-line {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.75s cubic-bezier(0.6, 0, 0.3, 1) 0.18s;
+    }
+    .bl-logo .bl-mark-fill { opacity: 0; transition: opacity 0.18s ease; }
+    :root[data-logo-icon] .bl-logo .bl-mark-fill { opacity: 1; transition: opacity 0.3s ease 0.8s; }
+    @media (hover: hover) {
+      :root:not([data-logo-icon]) .header-logo:hover .bl-logo .bl-l {
+        animation: bl-wave 0.6s ease-in-out both;
+        animation-delay: calc(var(--i) * 0.05s);
+      }
+      :root[data-logo-icon] .header-logo:hover .bl-logo .bl-mark-line { animation: bl-restitch 0.9s cubic-bezier(0.6, 0, 0.3, 1); }
+      :root[data-logo-icon] .header-logo:hover .bl-logo .bl-mark-fill { animation: bl-refill 0.9s ease; }
+    }
+    @keyframes bl-wave { 0%, 100% { transform: none; } 40% { transform: translateY(-28%); } }
+    @keyframes bl-restitch { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes bl-refill { 0%, 60% { opacity: 0.15; } 100% { opacity: 1; } }
+    @keyframes bl-float { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 33% { transform: translate(0.5px, -2px) rotate(-1deg); } 66% { transform: translate(-0.5px, 1px) rotate(0.6deg); } }
+    :where(:root[data-motion='paused']) .bl-logo { animation: none !important; }
+    :where(:root[data-motion='paused']) .bl-logo .bl-l { animation: none !important; transition: opacity 0.2s ease; }
+    :root:where([data-motion='paused'])[data-logo-icon] .bl-logo .bl-l { transform: none; }
+    :where(:root[data-motion='paused']) .bl-logo .bl-mark-line { transition: none; animation: none !important; }
+    :where(:root[data-motion='paused']) .bl-logo .bl-mark-fill { transition: opacity 0.2s ease; animation: none !important; }
+  
+  </style>
+  </span>
+
+  
+</a>
+
+
+
+
+
+            
+        
+      
+    </div><div class="header__column header__column--right" data-testid="header-top-right">
+      
+        
+          
+              
+  
+  
+
+            
+        
+      
+        
+          
+              
+
+
+
+            
+        
+      
+        
+          
+              
+  <div class="header__end">
+    
+    
+
+<script type="module" src="/cdn/shop/t/7/assets/cart-icon.js?v=98786295343100435381795203758" fetchpriority="low"></script>
+
+
+
+
+
+<header-actions>
+  
+
+  
+    
+      <button class="header-actions__action button-unstyled" on:click="#cart-drawer/toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="cart-drawer" aria-label="Carrito" aria-describedby="cart-bubble-text" data-testid="cart-drawer-trigger">
+        
+  <cart-icon class="header-actions__cart-icon" data-testid="cart-icon" data-hourly-variants="68542233379051,">
+    <span class="hidden">
+      Carrito
+    </span>
+
+    <span class="svg-wrapper " aria-hidden="true">
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="var(--icon-stroke-width)" d="M3.392 6.875h13.216v8.016c0 .567-.224 1.112-.624 1.513-.4.402-.941.627-1.506.627H5.522a2.13 2.13 0 0 1-1.506-.627 2.15 2.15 0 0 1-.624-1.513zM8.818 2.969h2.333c.618 0 1.211.247 1.649.686a2.35 2.35 0 0 1 .683 1.658v1.562H6.486V5.313c0-.622.246-1.218.683-1.658a2.33 2.33 0 0 1 1.65-.686"></path></svg>
+
+    </span>
+
+    
+
+<div ref="cartBubble" class="cart-bubble visually-hidden" style="--cart-bubble-background-fallback: #151515; --cart-bubble-text-fallback: #ffffff;" data-maintain-ratio="">
+  <span class="cart-bubble__background"></span>
+  <span ref="cartBubbleText" id="cart-bubble-text" class="cart-bubble__text">
+    <span class="cart-bubble__text-count hidden" ref="cartBubbleCount" aria-hidden="true" data-testid="cart-bubble">
+0</span>
+  </span>
+</div>
+
+
+
+  </cart-icon>
+
+      </button>
+    
+  
+
+<a class="button-secondary header-actions__fly" href="/#servicios"><img class="header-actions__fly-icon hs-line" src="/humanospace/i5.svg" alt="" width="1210" height="673" loading="lazy" decoding="async">Ver servicios</a>
+  
+
+  
+    <a class="button header-actions__cta" href="https://wa.me/593978875228">Iniciar proyecto</a>
+  
+
+  <span ref="liveRegion" class="visually-hidden" role="status" data-testid="cart-count-live-region"></span>
+</header-actions>
+
+<script type="module" src="/cdn/shop/t/7/assets/header-actions.js?v=157135685635924702181795194636" fetchpriority="low"></script>
+
+
+
+    
+
+
+
+
+  <style data-shopify="">
+    .color-custom-AY2JqdmdiZ2xVVTAza__header-menu,
+    .color-custom-AY2JqdmdiZ2xVVTAza__header-menu .text-block {
+      
+      --color-background: #1b1b1b;
+      --color-background-rgb: 27 27 27;
+
+      
+      
+--opacity-5-15: 0.15; --opacity-10-25: 0.25; --opacity-35-55: 0.55; --opacity-40-60:
+0.6; --opacity-30-60: 0.6; --opacity-60: 0.6;
+
+
+      
+        
+        --color: var(--palette-lightest);
+        --color-rgb: var(--palette-lightest-rgb);
+        --color-foreground: var(--palette-lightest);
+        --color-foreground-rgb: var(--palette-lightest-rgb);
+        --color-foreground-muted: rgb(var(--palette-lightest-rgb) / var(--opacity-muted-text));
+        --color-foreground-subdued: rgb(var(--palette-lightest-rgb) / var(--opacity-subdued-text));
+        --color-border: var(--palette-lightest);
+        --color-border-rgb: var(--palette-lightest-rgb);
+      
+    }
+
+    
+      .color-custom-AY2JqdmdiZ2xVVTAza__header-menu {
+        
+        --input-disabled-background-color: rgb(var(--palette-lightest-rgb) / var(--opacity-10));
+        --input-disabled-border-color: rgb(var(--palette-lightest-rgb) / var(--opacity-5));
+        --input-disabled-text-color: rgb(var(--palette-lightest-rgb) / var(--opacity-50));
+        --checkbox-border: 1px solid rgb(var(--palette-lightest-rgb) / var(--opacity-35-55));
+      }
+    
+
+    .color-custom-AY2JqdmdiZ2xVVTAza__header-menu {
+      color: var(--color, var(--color-foreground));
+      background-color: var(--color-background);
+    }
+  </style>
+
+
+
+
+
+
+<agency-menu class="agency agency-menu">
+  <button type="button" class="agency-menu__toggle" aria-controls="AgencyMenu-sections--28648530051307__header_section" popovertarget="AgencyMenu-sections--28648530051307__header_section" ref="toggle" on:click="/toggle">
+    <span class="visually-hidden">Menú</span>
+    <span class="agency-menu__bars" aria-hidden="true"></span>
+  </button>
+
+  <dialog id="AgencyMenu-sections--28648530051307__header_section" class="agency-menu__dialog color-custom-AY2JqdmdiZ2xVVTAza__header-menu" aria-labelledby="AgencyMenu-sections--28648530051307__header_section-label" popover="" ref="dialog"><section class="agency-menu__panel">
+      <div class="agency-menu__decor" aria-hidden="true">
+      </div>
+
+      <div class="agency-menu__top">
+        <h2 class="agency__mono agency-menu__label" id="AgencyMenu-sections--28648530051307__header_section-label">Menú</h2>
+        <button type="button" class="agency-menu__toggle agency-menu__toggle--close" popovertarget="AgencyMenu-sections--28648530051307__header_section" popovertargetaction="hide" on:click="/close">
+          <span class="visually-hidden">Cerrar</span>
+          <span class="agency-menu__bars" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <nav class="agency-menu__nav" aria-label="Primaria">
+        <ul class="agency-menu__list" role="list"><li class="agency-menu__item" style="--agency-menu-i: 0;"><a class="agency-menu__link" href="/#servicios">
+                  <span class="agency__mono agency-menu__index" aria-hidden="true">01</span><span class="agency-menu__title"><span class="agency-ink">Servicios</span>
+
+
+</span>
+                </a></li><li class="agency-menu__item" style="--agency-menu-i: 1;"><a class="agency-menu__link" href="/#referencias">
+                  <span class="agency__mono agency-menu__index" aria-hidden="true">02</span><span class="agency-menu__title"><span class="agency-ink">Diseños</span>
+
+
+</span>
+                </a></li><li class="agency-menu__item" style="--agency-menu-i: 2;"><a class="agency-menu__link" href="/#humanospace">
+                  <span class="agency__mono agency-menu__index" aria-hidden="true">03</span><span class="agency-menu__title"><span class="agency-ink">Humanospace</span>
+
+
+</span>
+                </a></li><li class="agency-menu__item" style="--agency-menu-i: 3;"><a class="agency-menu__link" href="/#proceso">
+                  <span class="agency__mono agency-menu__index" aria-hidden="true">04</span><span class="agency-menu__title"><span class="agency-ink">Proceso</span>
+
+
+</span>
+                </a></li><li class="agency-menu__item" style="--agency-menu-i: 4;"><a class="agency-menu__link" href="/#preguntas">
+                  <span class="agency__mono agency-menu__index" aria-hidden="true">05</span><span class="agency-menu__title"><span class="agency-ink">Preguntas frecuentes</span>
+
+
+</span>
+                </a></li></ul>
+      </nav>
+
+      <div class="agency-menu__footer"><a class="button agency-menu__cta" href="https://wa.me/593978875228">Iniciar proyecto</a><a class="button-secondary agency-menu__fly" href="/#servicios">Ver servicios</a><p class="agency-menu__note">Humanospace · Otavalo, Ecuador</p></div>
+    </section>
+  </dialog>
+</agency-menu>
+
+<script src="/cdn/shop/t/7/assets/agency-menu.js?v=78153812562252083781795194636" type="module" fetchpriority="low"></script>
+
+
+
+
+
+  </div>
+
+          
+        
+      
+    </div>
+    
+        </div>
+      </div>
+    
+  
+    
+
+    
+
+    
+    
+  
+</header-component>
+
+<script src="/cdn/shop/t/7/assets/header.js?v=94470236289164114131795194636" type="module"></script>
+
+
+
+
+</header>
+<!-- END sections: header-group -->
+      </div>
+
+      <script>
+        
+        window.measureHeaderHeights = (function () {
+          let measured = false;
+
+          return function measureHeaderHeights() {
+            if (measured) return;
+
+            const header = document.querySelector('#header-component');
+            const headerGroup = document.querySelector('#header-group');
+
+            if (!header || !headerGroup) return;
+            measured = true;
+
+            const headerHeight = header.offsetHeight;
+
+            let headerGroupHeight = 0;
+            for (const element of headerGroup.children) {
+              if (element instanceof HTMLElement) headerGroupHeight += element.offsetHeight;
+            }
+
+            
+            if (header.hasAttribute('transparent') && header.parentElement?.nextElementSibling) {
+              headerGroupHeight += headerHeight;
+            }
+
+            document.body.style.setProperty('--header-height', `${headerHeight}px`);
+            document.body.style.setProperty('--header-group-height', `${headerGroupHeight}px`);
+          };
+        })();
+
+        
+        if (document.querySelector('#header-component')?.hasAttribute('transparent')) {
+          measureHeaderHeights();
+        }
+
+        
+        (function setTopRowHeight() {
+          const header = document.querySelector('#header-component');
+          const headerTopRow = header?.querySelector('.header__row--top');
+          if (!headerTopRow) return;
+
+          window.requestAnimationFrame(function () {
+            header.style.setProperty('--top-row-height', `${headerTopRow.getBoundingClientRect().height}px`);
+          });
+        })();
+
+        
+        (function updateTransparentHeaderOffset() {
+          const header = document.querySelector('#header-component');
+          const headerSection = document.querySelector('#header-group .header-section');
+          if (!headerSection || !header?.hasAttribute('transparent')) return;
+
+          const hasImmediateSection = headerSection.nextElementSibling?.classList.contains('shopify-section');
+          if (!hasImmediateSection) {
+            document.body.style.setProperty('--transparent-header-offset-boolean', '1');
+          }
+        })();
+      </script>
+
+      <main id="MainContent" class="content-for-layout" role="main" data-page-transition-enabled="false" data-product-transition="false" data-template="" data-suffix="">
+    <div class="hs-subpage-main">
+      <div class="hs-wrap hs-wrap--narrow">
+        <nav class="hs-breadcrumb" aria-label="Ruta de navegación">
+          <a href="/">Inicio</a>
+          <span aria-hidden="true">/</span>
+          <span>Legal</span>
+          <span aria-hidden="true">/</span>
+          <span>Política de reembolso</span>
+        </nav>
+
+        <header class="hs-policy-header">
+          <span class="hs-kicker">Documento legal · Políticas comerciales</span>
+          <h1 class="hs-title">Política de <em>reembolso</em></h1>
+          <div class="hs-policy-meta">
+            <span>Responsable: Humanospace · Otavalo, Ecuador</span>
+            <span>Última actualización: 17 de diciembre de 2026</span>
+          </div>
+        </header>
+
+        <nav class="hs-policy-toc" aria-label="Contenido de este documento">
+          <h2>Índice de secciones</h2>
+          <ul><li><a href="#alcance">1. Naturaleza de nuestros servicios digitales</a></li><li><a href="#anticipos">2. Anticipos y pagos por hitos</a></li><li><a href="#cancelacion-antes">3. Cancelación antes de iniciar el trabajo</a></li><li><a href="#cancelacion-curso">4. Cancelación durante la ejecución del proyecto</a></li><li><a href="#recurrentes">5. Planes mensuales y servicios recurrentes</a></li><li><a href="#terceros">6. Costes externos y herramientas de terceros</a></li><li><a href="#solicitud">7. Cómo solicitar una revisión o reembolso</a></li></ul>
+        </nav>
+
+        <article class="hs-policy-body">
+          
+    <section id="alcance" aria-labelledby="h-alcance">
+      <h2 id="h-alcance">1. Naturaleza de nuestros servicios digitales</h2>
+      <p>Humanospace presta servicios digitales a medida —incluyendo desarrollo web, tiendas ecommerce, agentes de IA, marketing digital, posicionamiento SEO, diseño y branding— desde Otavalo, Ecuador. Al tratarse de horas de ingeniería, diseño y estrategia personalizadas para cada cliente, no manejamos devoluciones de productos físicos.</p>
+    </section>
+  
+    <section id="anticipos" aria-labelledby="h-anticipos">
+      <h2 id="h-anticipos">2. Anticipos y pagos por hitos</h2>
+      <p>Todo proyecto inicia tras la aprobación de la propuesta económica y el pago del anticipo acordado (habitualmente el 50 % al inicio y el saldo por hitos o al cierre). Este anticipo reserva capacidad técnica de nuestro equipo y cubre las fases iniciales de diagnóstico, arquitectura y prototipado.</p>
+    </section>
+  
+    <section id="cancelacion-antes" aria-labelledby="h-cancelacion-antes">
+      <h2 id="h-cancelacion-antes">3. Cancelación antes de iniciar el trabajo</h2>
+      <p>Si decides cancelar un proyecto antes de la reunión inicial de arranque y sin que el equipo haya comenzado tareas de investigación, diseño o configuración, reembolsaremos el 100 % del anticipo recibido, descontando únicamente las comisiones bancarias o de pasarela aplicables si existieran.</p>
+    </section>
+  
+    <section id="cancelacion-curso" aria-labelledby="h-cancelacion-curso">
+      <h2 id="h-cancelacion-curso">4. Cancelación durante la ejecución del proyecto</h2>
+      <p>Si el proyecto se cancela una vez iniciado:</p>
+        <ul>
+          <li>Se liquidarán las horas y entregables efectivamente avanzados hasta la fecha de notificación por escrito.</li>
+          <li>Si el monto pagado supera el valor del avance ejecutado, se devolverá la diferencia proporcional en un plazo máximo de 15 días hábiles.</li>
+          <li>Se entregarán al cliente los archivos y avances correspondientes al trabajo ya cubierto.</li>
+        </ul>
+    </section>
+  
+    <section id="recurrentes" aria-labelledby="h-recurrentes">
+      <h2 id="h-recurrentes">5. Planes mensuales y servicios recurrentes</h2>
+      <p>Los planes continuos de soporte, marketing digital o SEO pueden cancelarse en cualquier momento avisando con al menos 7 días de anticipación antes del siguiente ciclo de facturación. Los periodos ya iniciados o ejecutados no son reembolsables de forma parcial.</p>
+    </section>
+  
+    <section id="terceros" aria-labelledby="h-terceros">
+      <h2 id="h-terceros">6. Costes externos y herramientas de terceros</h2>
+      <p>Los pagos realizados en nombre del cliente por registros de dominio, servidores, licencias de software, plantillas, créditos de API o inversión directa en pauta publicitaria se rigen por las políticas de cada proveedor externo y no son reembolsables por Humanospace una vez emitidos.</p>
+    </section>
+  
+    <section id="solicitud" aria-labelledby="h-solicitud">
+      <h2 id="h-solicitud">7. Cómo solicitar una revisión o reembolso</h2>
+      <p>Si tienes algún inconveniente con una entrega o requieres evaluar un reembolso, escríbenos directamente a <a href="mailto:soporte@humanospace.com">soporte@humanospace.com</a> o por <a href="https://wa.me/593978875228">WhatsApp (+593 97 887 5228)</a> indicando tu nombre, referencia del proyecto y el motivo. Respondemos cada solicitud en un máximo de 3 días hábiles.</p>
+    </section>
+  
+        </article>
+      </div>
+    </div>
+  <div class="star-field" aria-hidden="true" style="--star-field-tile: url('/cdn/shop/t/7/assets/star-field.svg?v=35862073261254719691795194649');"><span class="star-field__layer"></span>
+</div><div class="star-field-far" aria-hidden="true" data-endless="" style="--star-field-tile: url('/cdn/shop/t/7/assets/star-field.svg?v=35862073261254719691795194649');">
+  <span class="star-field-far__layer"></span>
+</div><script type="module">
+  const host = document.querySelector('[data-space-drift]:not([data-on])');
+  const main = host?.parentElement;
+  if (host && main && matchMedia('(min-width: 990px)').matches) {
+    host.dataset.on = '';
+    const pool = [...host.querySelectorAll('template:not([data-kind="top"])')].map((t) => ({ src: t.dataset.src, kind: t.dataset.kind, size: Number(t.dataset.size) }));
+    const rocks = pool.filter((p) => p.kind === 'rock');
+    
+    let seed = [...location.pathname].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const sections = [...main.children].filter((el) => el.classList.contains('shopify-section') && el.offsetHeight > 40);
+    const screen = Math.max(700, innerHeight);
+    const end = main.offsetHeight - screen * 0.5;
+    const placed = [];
+    
+    const wide = (el) => !!el.querySelector('.agency-founders, [data-story], [data-route-runway], .agency-sky, .agency-orb__cockpit, .agency-case-gallery--bleed, .agency-drift, .agency-rwords');
+    
+    const taken = [...main.querySelectorAll('.agency-float-art')].map((el) => el.closest('.shopify-section')?.offsetTop ?? -9999);
+    
+    const box = main.getBoundingClientRect();
+    const titles = [...main.querySelectorAll('h1, h2, h3, .agency__eyebrow')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { y: r.top - box.top + r.height / 2, half: r.height / 2, left: r.left < innerWidth * 0.42, right: r.right > innerWidth * 0.58 };
+    }).filter((t) => t.half > 0);
+    const byTitle = (top, where) => titles.some((t) => t[where] && Math.abs(t.y - top) < t.half + 190);
+    
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const wide100 = main.clientWidth;
+    
+    const words = [...main.querySelectorAll('h1, h2, h3, h4, p, a, li, dt, dd, button, input, textarea, select, label, summary, figcaption, .agency__eyebrow'), ...document.querySelectorAll('header a, header button, header-component a, header-component button')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top };
+    }).filter((w) => w.r > w.l && w.b > w.t);
+    const overWords = (x0, y0, x1, y1, room = 20) => words.some((w) => x0 < w.r + room && x1 > w.l - room && y0 < w.b + room && y1 > w.t - room);
+    
+    const shots = [...main.querySelectorAll('img, video, canvas, .agency-device')].filter((el) => !el.closest('[data-space-drift], .agency-sky, .section-background, .agency-float-art')).map((el) => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top };
+    }).filter((w) => w.r - w.l > 24 && w.b - w.t > 24);
+    const overShots = (x0, y0, x1, y1, room = 16) => shots.some((w) => x0 < w.r + room && x1 > w.l - room && y0 < w.b + room && y1 > w.t - room);
+    const span = (where, edge, size) => {
+      const w = size * rem;
+      const x0 = where === 'left' ? (edge / 100) * innerWidth : wide100 - (edge / 100) * innerWidth - w;
+      return [x0, x0 + w];
+    };
+    const add = (pick, at, part, side, small) => {
+      const img = new Image();
+      img.src = pick.src;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.className = `space-drift__thing space-drift__thing--${pick.kind}`;
+      img.style.setProperty('--size', `${(pick.size * (small || 1)).toFixed(2)}rem`);
+      img.style.setProperty('--turn', `${Math.round(70 + rand() * 80)}s`);
+      img.style.setProperty('--lag', `-${Math.round(rand() * 60)}s`);
+      
+      img.style.setProperty('--tilt', `${pick.kind === 'sat' ? Math.round(rand() * 36 - 18) : Math.round(rand() * 360)}deg`);
+      img.dataset.side = side;
+      if (rand() < 0.5) img.dataset.back = '';
+      host.append(img);
+      placed.push({ img, at, part });
+      return img;
+    };
+    let turn = Math.floor(rand() * pool.length);
+    let side = rand() < 0.5 ? 'left' : 'right';
+    let things = 0;
+    
+    const hop = () => screen * (0.85 + rand() * 0.5);
+    for (let y = screen * (0.75 + rand() * 0.3), step = hop(); y < end && things < 12; y += step) {
+      
+      step = screen * 0.25;
+      let at = sections.find((el) => el.offsetTop <= y && el.offsetTop + el.offsetHeight > y);
+      if (!at || wide(at)) continue;
+      let part = (y - at.offsetTop) / at.offsetHeight;
+      let onLine = false;
+      if (y - at.offsetTop < screen * 0.3) { part = 0; onLine = true; }
+      else if (at.offsetTop + at.offsetHeight - y < screen * 0.3) { part = 1; onLine = true; }
+      const top = at.offsetTop + part * at.offsetHeight;
+      
+      if (onLine && sections.some((el) => el !== at && wide(el) && (Math.abs(el.offsetTop - top) < 4 || Math.abs(el.offsetTop + el.offsetHeight - top) < 4))) continue;
+      if (taken.some((t) => Math.abs(t - top) < screen * 0.6)) continue;
+      if (byTitle(top, side)) {
+        const other = side === 'left' ? 'right' : 'left';
+        if (byTitle(top, other)) continue;
+        side = other;
+      }
+      const pick = pool[turn % pool.length];
+      const edge = onLine ? 0.4 + rand() * 2.6 : -1.4 + rand() * 1.6;
+      const size = pick.size * (onLine ? 1 : 0.85);
+      const clear = (where) => { const [x0, x1] = span(where, edge, size); const y0 = top - (size * rem) / 2, y1 = top + (size * rem) / 2; return !overWords(x0, y0, x1, y1) && !overShots(x0, y0, x1, y1); };
+      if (!clear(side)) {
+        const other = side === 'left' ? 'right' : 'left';
+        if (!clear(other) || byTitle(top, other)) continue;
+        side = other;
+      }
+      turn += 1 + Math.floor(rand() * 2);
+      const img = add(pick, at, part, side, onLine ? 1 : 0.85);
+      img.style.setProperty('--edge', `${edge.toFixed(2)}vw`);
+      
+      if (pick.kind === 'rock' && rand() < 0.7) {
+        const mate = add(rocks[Math.floor(rand() * rocks.length)], at, part, side, 0.42);
+        mate.style.setProperty('--edge', `${(edge + 3.2 + rand() * 1.2).toFixed(2)}vw`);
+        mate.style.setProperty('--drop', `${(2.2 + rand() * 1.6).toFixed(2)}rem`);
+      }
+      things += 1;
+      step = hop();
+      side = side === 'left' ? 'right' : 'left';
+    }
+    
+    const tops = [...host.querySelectorAll('template[data-kind="top"]')].map((t) => ({ src: t.dataset.src, tone: t.dataset.tone }));
+    if (tops.length) {
+      const svh = Math.min(innerHeight, 1100) / 100;
+      const vw = innerWidth / 100;
+      const pictures = [...main.querySelectorAll('.agency-page-head__work, .agency-page-head__art, .agency-prop, .agency-page-head__visual, .policy-rocket')].map((el) => {
+        const r = el.getBoundingClientRect();
+        const cut = el.classList.contains('agency-page-head__work') || el.classList.contains('agency-page-head__art') ? 0 : r.width * 0.16;
+        return { l: r.left - box.left + cut, r: r.right - box.left - cut, t: r.top - box.top + cut, b: r.bottom - box.top - cut };
+      });
+      const pair = !!main.querySelector('.agency-page-head__founders');
+      
+      const spots = [[1.4, 15, 3.6], [91, 13.5, 4], [86, 30, 2.6], [1, 48, 2.8], [47, 9, 2.2], [89, 68, 3.1], [2.4, 72, 3.6], [58, 84, 2.4], [73, 10.5, 2.3], [34, 89, 2.6], [20, 8.5, 2]];
+      for (let i = spots.length - 1; i > 0; i--) { const k = Math.floor(rand() * (i + 1)); [spots[i], spots[k]] = [spots[k], spots[i]]; }
+      let kept = 0;
+      let tone = rand() < 0.5 ? 'dark' : 'light';
+      for (const [x, y, size] of spots) {
+        if (kept >= 5) break;
+        const x0 = x * vw, y0 = y * svh, x1 = x0 + size * rem, y1 = y0 + size * rem;
+        if (pair && x > 50 && y > 16 && y < 78) continue;
+        if (overWords(x0, y0, x1, y1, 28)) continue;
+        if (pictures.some((p) => x0 < p.r && x1 > p.l && y0 < p.b && y1 > p.t)) continue;
+        const of = tops.filter((t) => t.tone === tone);
+        const pick = of[Math.floor(rand() * of.length)] || tops[0];
+        const img = new Image();
+        img.src = pick.src;
+        img.alt = '';
+        img.decoding = 'async';
+        img.className = 'space-drift__thing space-drift__thing--rock space-drift__thing--hero space-drift__thing--top';
+        img.style.setProperty('--x', `${x}vw`);
+        img.style.setProperty('--y', `${(y * svh).toFixed(0)}px`);
+        img.style.setProperty('--size', `${size}rem`);
+        img.style.setProperty('--tilt', `${Math.round(rand() * 360)}deg`);
+        img.style.setProperty('--turn', `${Math.round(85 + rand() * 70)}s`);
+        img.style.setProperty('--lag', `-${Math.round(rand() * 60)}s`);
+        if (rand() < 0.5) img.dataset.back = '';
+        host.append(img);
+        kept += 1;
+        tone = tone === 'dark' ? 'light' : 'dark';
+      }
+    }
+    
+    const place = () => placed.forEach(({ img, at, part }) => { img.style.top = `${Math.round(at.offsetTop + part * at.offsetHeight)}px`; });
+    place();
+    if ('ResizeObserver' in window) new ResizeObserver(place).observe(main);
+  }
+</script></main>
+
+<scroll-rail class="scroll-rail" role="navigation" aria-label="Capítulos" hidden=""></scroll-rail><script>
+  (() => {
+    if (!('IntersectionObserver' in window)) return;
+    const crossing = new Set();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? crossing.add(e.target) : crossing.delete(e.target)));
+      document.documentElement.toggleAttribute('data-rail-aside', crossing.size > 0);
+    }, { rootMargin: '-35% 0px -35% 0px' });
+    const watch = () => document.querySelectorAll('[data-rail-avoid], [data-process-rail]').forEach((el) => io.observe(el));
+    document.addEventListener('DOMContentLoaded', watch);
+    addEventListener('load', watch);
+    if (document.readyState !== 'loading') watch();
+  })();
+</script>
+
+
+
+<script src="/cdn/shop/t/7/assets/scroll-scene.js?v=102342154035175839571796514124" type="module" fetchpriority="low"></script><footer class="agency-footer" style="--agency-sky-stars: url('/cdn/shop/t/7/assets/star-field.svg?v=35862073261254719691795194649');"><!-- BEGIN sections: footer-group -->
+<div id="shopify-section-sections--28648530018539__footer_m9NzUG" class="shopify-section shopify-section-group-footer-group section-wrapper">
+
+
+
+
+
+
+  <style data-shopify="">
+    .color-custom-sections--28648530018539__footer_m9NzUG,
+    .color-custom-sections--28648530018539__footer_m9NzUG .text-block {
+      
+      --color-background: #161616;
+      --color-background-rgb: 22 22 22;
+
+      
+      
+--opacity-5-15: 0.15; --opacity-10-25: 0.25; --opacity-35-55: 0.55; --opacity-40-60:
+0.6; --opacity-30-60: 0.6; --opacity-60: 0.6;
+
+
+      
+        
+        --color: var(--palette-lightest);
+        --color-rgb: var(--palette-lightest-rgb);
+        --color-foreground: var(--palette-lightest);
+        --color-foreground-rgb: var(--palette-lightest-rgb);
+        --color-foreground-muted: rgb(var(--palette-lightest-rgb) / var(--opacity-muted-text));
+        --color-foreground-subdued: rgb(var(--palette-lightest-rgb) / var(--opacity-subdued-text));
+        --color-border: var(--palette-lightest);
+        --color-border-rgb: var(--palette-lightest-rgb);
+      
+    }
+
+    
+      .color-custom-sections--28648530018539__footer_m9NzUG {
+        
+        --input-disabled-background-color: rgb(var(--palette-lightest-rgb) / var(--opacity-10));
+        --input-disabled-border-color: rgb(var(--palette-lightest-rgb) / var(--opacity-5));
+        --input-disabled-text-color: rgb(var(--palette-lightest-rgb) / var(--opacity-50));
+        --checkbox-border: 1px solid rgb(var(--palette-lightest-rgb) / var(--opacity-35-55));
+      }
+    
+
+    .color-custom-sections--28648530018539__footer_m9NzUG {
+      color: var(--color, var(--color-foreground));
+      background-color: var(--color-background);
+    }
+  </style>
+
+
+
+<div class="section-background color-custom-sections--28648530018539__footer_m9NzUG"></div>
+<div class="section section--page-width color-custom-sections--28648530018539__footer_m9NzUG">
+  
+  <div class="
+      footer-content
+      spacing-style
+      
+      
+    " style="
+      --padding-block-start: max(1.25rem, calc(var(--spacing-scale) * 4.5rem));--padding-block-end: max(1.25rem, calc(var(--spacing-scale) * 3.5rem));
+      --footer-gap: 2.5rem;
+      --grid-columns: 4;
+      --last-row-count: 4;
+      --tablet-last-row-count: 2;
+    ">
+    
+
+
+
+
+
+
+
+
+
+
+<div class="
+    group-block
+    group-block--height-fit
+    group-block--width-fill
+    border-style
+    spacing-style
+    size-style
+    
+    
+  " style="
+    
+--border-width: 1px; --border-style: none; --border-color:
+rgb(var(--color-border-rgb) / 1.0); --border-radius: 0px; 
+
+    --padding-block-start: 0.0rem;--padding-block-end: 0.0rem;--padding-inline-start: 0.0rem;--padding-inline-end: 0.0rem;
+    --size-style-width: 100%;--size-style-height: fit;--size-style-width-mobile: 100%; --size-style-width-mobile-min: 5rem;
+    
+  " data-testid="group-block"><div class="group-block__media-wrapper">
+    
+
+
+
+
+
+
+    
+  </div>
+
+  <div class="
+      group-block-content
+      
+      layout-panel-flex
+      layout-panel-flex--column
+       mobile-column
+    " style="--flex-direction: column; --flex-wrap: nowrap; --flex-wrap-mobile: wrap;
+
+--gap: 1.25rem;
+
+--horizontal-alignment: flex-start; --vertical-alignment: flex-start;
+--vertical-alignment-mobile: flex-start;
+">
+  
+
+
+<div class="
+    logo-block
+    spacing-style
+  " style="
+    
+      
+        --logo-width: 9.130434782608697rem;
+      
+    
+
+    
+    --padding-block-start: 0.0rem;--padding-block-end: 0.0rem;--padding-inline-start: 0.0rem;--padding-inline-end: 0.0rem;
+  ">
+  
+    <div class="logo-block__image-wrapper">
+      
+<img class="hs-logo hs-foot" alt="Humanospace" src="/humanospace/humano-space.svg" loading="lazy" decoding="async">
+    </div>
+  
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <rte-formatter class=" spacing-style text-block text-block--AL1lhTGlZWFE5TUx5Z__about rte    text-block--align-left rte   " style="    --padding-block-start: 0.0rem; --padding-block-end:0.0rem; --padding-inline-start:0.0rem; --padding-inline-end:0.0rem;            --width: 100%;    --max-width: var(--max-width--body-normal);          --text-align: start;          ">
+    <p>Humanospace · Agencia digital en Otavalo, Ecuador.</p>
+  </rte-formatter>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <rte-formatter class=" spacing-style text-block text-block--AbWE0MFNYMEVyMVFUa__email rte    text-block--align-left rte   " style="    --padding-block-start: 0.0rem; --padding-block-end:0.0rem; --padding-inline-start:0.0rem; --padding-inline-end:0.0rem;            --width: 100%;    --max-width: var(--max-width--body-normal);          --text-align: start;          ">
+    <p><a href="mailto:soporte@humanospace.com">soporte@humanospace.com</a><br><a href="https://wa.me/593978875228">+593 97 887 5228</a></p>
+  </rte-formatter>
+
+
+
+
+
+
+
+</div>
+</div>
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+  
+
+
+<accordion-custom class="menu menu--accordion menu--dividers" open-by-default-on-desktop="" data-disable-on-desktop="true">
+  
+    <details class="
+        menu__details
+        spacing-style
+        
+      " data-testid="menu-details" style="
+        --spacing--size: 0.75rem;
+        --padding-block-start: 0.0rem;--padding-block-end: 0.0rem;--padding-inline-start: 0.0rem;--padding-inline-end: 0.0rem;
+      ">
+      <summary class="menu__heading h6">
+        <span class="menu__heading__default">Servicios</span>
+        <span class="menu__heading__accordion">Servicios<span class="menu__heading__toggle svg-wrapper icon-plus"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path class="vertical" d="M2.75 7H11.25" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round"></path>
+  <path class="horizontal" d="M7 2.75L7 11.25" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round"></path>
+</svg>
+</span></span>
+      </summary>
+
+      <nav class="details-content">
+        
+          <ul class="list-unstyled"><li class="menu__item paragraph"><a href="/servicios/desarrollo-web">Desarrollo web</a></li><li class="menu__item paragraph"><a href="/servicios/ecommerce">Ecommerce</a></li><li class="menu__item paragraph"><a href="/servicios/agentes-ia">Agentes de IA</a></li><li class="menu__item paragraph"><a href="/servicios/marketing-digital">Marketing digital</a></li><li class="menu__item paragraph"><a href="/servicios/posicionamiento-seo">Posicionamiento SEO</a></li><li class="menu__item paragraph"><a href="/servicios/diseno-y-branding">Diseño y branding</a></li></ul>
+        
+      </nav>
+    </details>
+  
+</accordion-custom>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+  
+
+
+<accordion-custom class="menu menu--accordion menu--dividers" open-by-default-on-desktop="" data-disable-on-desktop="true">
+  
+    <details class="
+        menu__details
+        spacing-style
+        
+      " data-testid="menu-details" style="
+        --spacing--size: 0.75rem;
+        --padding-block-start: 0.0rem;--padding-block-end: 0.0rem;--padding-inline-start: 0.0rem;--padding-inline-end: 0.0rem;
+      ">
+      <summary class="menu__heading h6">
+        <span class="menu__heading__default">Empresa</span>
+        <span class="menu__heading__accordion">Empresa<span class="menu__heading__toggle svg-wrapper icon-plus"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path class="vertical" d="M2.75 7H11.25" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round"></path>
+  <path class="horizontal" d="M7 2.75L7 11.25" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round"></path>
+</svg>
+</span></span>
+      </summary>
+
+      <nav class="details-content">
+        
+          <ul class="list-unstyled"><li class="menu__item paragraph"><a href="/#referencias">Diseños</a></li><li class="menu__item paragraph"><a href="/#biosites">Biosites</a></li><li class="menu__item paragraph"><a href="/#humanospace">Humanospace</a></li><li class="menu__item paragraph"><a href="/#proceso">Proceso</a></li><li class="menu__item paragraph"><a href="/#preguntas">Preguntas frecuentes</a></li></ul>
+        
+      </nav>
+    </details>
+  
+</accordion-custom>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+  
+
+
+<accordion-custom class="menu menu--accordion menu--dividers" open-by-default-on-desktop="" data-disable-on-desktop="true">
+  
+    <details class="
+        menu__details
+        spacing-style
+        
+      " data-testid="menu-details" style="
+        --spacing--size: 0.75rem;
+        --padding-block-start: 0.0rem;--padding-block-end: 0.0rem;--padding-inline-start: 0.0rem;--padding-inline-end: 0.0rem;
+      ">
+      <summary class="menu__heading h6">
+        <span class="menu__heading__default">Contacto</span>
+        <span class="menu__heading__accordion">Contacto<span class="menu__heading__toggle svg-wrapper icon-plus"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path class="vertical" d="M2.75 7H11.25" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round"></path>
+  <path class="horizontal" d="M7 2.75L7 11.25" stroke="currentColor" stroke-width="var(--icon-stroke-width)" stroke-linecap="round"></path>
+</svg>
+</span></span>
+      </summary>
+
+      <nav class="details-content">
+        
+          <ul class="list-unstyled"><li class="menu__item paragraph"><a href="/#contacto">Formulario de contacto</a></li><li class="menu__item paragraph"><a href="https://wa.me/593978875228">WhatsApp</a></li><li class="menu__item paragraph"><a href="mailto:soporte@humanospace.com">Correo electrónico</a></li><li class="menu__item paragraph"><a href="/#presupuesto">Presupuesto</a></li></ul>
+        
+      </nav>
+    </details>
+  
+</accordion-custom>
+
+
+
+
+
+
+
+
+
+  </div>
+
+
+</div>
+
+
+
+
+</div><div id="shopify-section-sections--28648530018539__footer_utilities_jLGE8U" class="shopify-section shopify-section-group-footer-group footer-utilities">
+
+
+
+
+
+
+  <style data-shopify="">
+    .color-custom-sections--28648530018539__footer_utilities_jLGE8U,
+    .color-custom-sections--28648530018539__footer_utilities_jLGE8U .text-block {
+      
+      --color-background: #161616;
+      --color-background-rgb: 22 22 22;
+
+      
+      
+--opacity-5-15: 0.15; --opacity-10-25: 0.25; --opacity-35-55: 0.55; --opacity-40-60:
+0.6; --opacity-30-60: 0.6; --opacity-60: 0.6;
+
+
+      
+        
+        --color: var(--palette-lightest);
+        --color-rgb: var(--palette-lightest-rgb);
+        --color-foreground: var(--palette-lightest);
+        --color-foreground-rgb: var(--palette-lightest-rgb);
+        --color-foreground-muted: rgb(var(--palette-lightest-rgb) / var(--opacity-muted-text));
+        --color-foreground-subdued: rgb(var(--palette-lightest-rgb) / var(--opacity-subdued-text));
+        --color-border: var(--palette-lightest);
+        --color-border-rgb: var(--palette-lightest-rgb);
+      
+    }
+
+    
+      .color-custom-sections--28648530018539__footer_utilities_jLGE8U {
+        
+        --input-disabled-background-color: rgb(var(--palette-lightest-rgb) / var(--opacity-10));
+        --input-disabled-border-color: rgb(var(--palette-lightest-rgb) / var(--opacity-5));
+        --input-disabled-text-color: rgb(var(--palette-lightest-rgb) / var(--opacity-50));
+        --checkbox-border: 1px solid rgb(var(--palette-lightest-rgb) / var(--opacity-35-55));
+      }
+    
+
+    .color-custom-sections--28648530018539__footer_utilities_jLGE8U {
+      color: var(--color, var(--color-foreground));
+      background-color: var(--color-background);
+    }
+  </style>
+
+
+
+<div class="section-background color-custom-sections--28648530018539__footer_utilities_jLGE8U"></div>
+<div class="section section--page-width color-custom-sections--28648530018539__footer_utilities_jLGE8U">
+  <div class="utilities utilities--blocks-3 spacing-style" style="--padding-block-start: max(1.25rem, calc(var(--spacing-scale) * 1.75rem));--padding-block-end: max(1.25rem, calc(var(--spacing-scale) * 1.75rem)); --border-width: 1px; --divider-color: #2c2c2c; --gap: 24px;" data-testid="footer-utilities">
+    
+
+<div class="
+    footer-utilities__group-copyright
+    custom-typography
+    custom-font-size
+  " style="
+    
+--font-size: 0.75rem;      --font-weight: ;--font-family: ;    --text-transform: none;    --text-wrap: pretty;          --line-height: var(--line-height--body-);        --letter-spacing: var(--letter-spacing--body-);
+    
+  ">
+  <span class="footer-utilities__text"><span class="footer-utilities__sign">©</span>2026
+    <a href="/" title="">Humanospace</a></span>
+</div>
+
+
+
+
+
+<ul class="footer-legal list-unstyled" style=""><li><a href="/policies/refund-policy" class="footer-utilities__text">Política de reembolso</a></li><li><a href="/policies/privacy-policy" class="footer-utilities__text">Política de privacidad</a></li><li><a href="/policies/terms-of-service" class="footer-utilities__text">Condiciones de servicio</a></li><li><a href="/pages/cookies" class="footer-utilities__text">Cookies</a></li><li><a href="/pages/accessibility" class="footer-utilities__text">Declaración de accesibilidad</a></li><li><a href="/pages/ccpa-opt-out" class="footer-utilities__text">No vendas ni compartas mi información</a></li></ul>
+
+
+
+
+
+<div class="social-icons__wrapper social-icons__wrapper--AL0k5a0hLOE9nc0svY__social_links_Ew63Kq">
+  
+  
+
+  
+    
+
+    
+    
+  
+    
+
+    
+    
+      
+        <div class="social-icons__icon-wrapper">
+          <a href="https://www.instagram.com/humanospacedev/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <span class="social-icons__icon-label">Instagram</span>
+            
+              <svg class="social-icons__icon icon-default" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+
+
+<path fill-rule="evenodd" d="M13.23 3.492c-.84-.037-1.096-.046-3.23-.046-2.144 0-2.39.01-3.238.055-.776.027-1.195.164-1.487.273a2.43 2.43 0 0 0-.912.593 2.486 2.486 0 0 0-.602.922c-.11.282-.238.702-.274 1.486-.046.84-.046 1.095-.046 3.23 0 2.134.01 2.39.046 3.229.004.51.097 1.016.274 1.495.145.365.319.639.602.913.282.282.538.456.92.602.474.176.974.268 1.479.273.848.046 1.103.046 3.238.046 2.134 0 2.39-.01 3.23-.046.784-.036 1.203-.164 1.486-.273.374-.146.648-.329.921-.602.283-.283.447-.548.602-.922.177-.476.27-.979.274-1.486.037-.84.046-1.095.046-3.23 0-2.134-.01-2.39-.055-3.229-.027-.784-.164-1.204-.274-1.495a2.43 2.43 0 0 0-.593-.913 2.604 2.604 0 0 0-.92-.602c-.284-.11-.703-.237-1.488-.273ZM6.697 2.05c.857-.036 1.131-.045 3.302-.045 1.1-.014 2.202.001 3.302.045.664.014 1.321.14 1.943.374a3.968 3.968 0 0 1 1.414.922c.41.397.728.88.93 1.414.23.622.354 1.279.365 1.942C18 7.56 18 7.824 18 10.005c0 2.17-.01 2.444-.046 3.292-.036.858-.173 1.442-.374 1.943-.2.53-.474.976-.92 1.423a3.896 3.896 0 0 1-1.415.922c-.51.191-1.095.337-1.943.374-.857.036-1.122.045-3.302.045-2.171 0-2.445-.009-3.302-.055-.849-.027-1.432-.164-1.943-.364a4.152 4.152 0 0 1-1.414-.922 4.128 4.128 0 0 1-.93-1.423c-.183-.51-.329-1.085-.365-1.943C2.009 12.45 2 12.167 2 10.004c0-2.161 0-2.435.055-3.302.027-.848.164-1.432.365-1.942a4.44 4.44 0 0 1 .92-1.414 4.18 4.18 0 0 1 1.415-.93c.51-.183 1.094-.33 1.943-.366Zm.427 4.806a4.105 4.105 0 1 1 5.805 5.805 4.105 4.105 0 0 1-5.805-5.805Zm1.882 5.371a2.668 2.668 0 1 0 2.042-4.93 2.668 2.668 0 0 0-2.042 4.93Zm5.922-5.942a.958.958 0 1 1-1.355-1.355.958.958 0 0 1 1.355 1.355Z" clip-rule="evenodd"></path></svg>
+            
+          </a>
+        </div>
+      
+    
+  
+    
+
+    
+    
+  
+    
+
+    
+    
+  
+    
+
+    
+    
+      
+        <div class="social-icons__icon-wrapper">
+          <a href="https://www.facebook.com/humanospacedev/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <span class="social-icons__icon-label">Facebook</span>
+            
+              <svg class="social-icons__icon icon-default" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M14 22v-9h3l.5-3.5H14V7q0-1.5 1.7-1.5H18V2.2Q16.8 2 15 2q-5 0-5 5v2.5H7V13h3v9z"></path></svg>
+            
+          </a>
+        </div><div class="social-icons__icon-wrapper">
+          <a href="https://x.com/humanospacedev" target="_blank" rel="noopener noreferrer" aria-label="X">
+            <span class="social-icons__icon-label">X</span>
+            
+              <svg class="social-icons__icon icon-default" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+
+
+<path fill-rule="evenodd" clip-rule="evenodd" d="M7.27301 2.80005L10.8 7.82205L15.218 2.80005H16.986L11.586 8.93905L17.385 17.193H12.727L8.99701 11.883L4.32601 17.193H2.55801L8.21201 10.766L2.61501 2.80005H7.27301ZM13.515 15.925L5.07001 4.10905H6.47501L14.921 15.925H13.515Z" fill="currentColor"></path></svg>
+            
+          </a>
+        </div>
+      
+    
+  
+    
+
+    
+    
+  
+    
+
+    
+    
+  
+    
+
+    
+    
+  
+    
+
+    
+    
+  
+    
+
+    
+    
+  
+    
+
+    
+    
+  
+    
+
+    
+    
+  
+    
+
+    
+    
+  
+</div>
+
+
+
+
+
+  </div>
+</div>
+
+
+
+
+</div>
+<!-- END sections: footer-group -->
+        <div class="agency-sky"><div class="hs-footer-moon" aria-hidden="true"><img src="/humanospace/luna-giratoria.jpg" alt="" decoding="async" loading="lazy" srcset="/humanospace/luna-640.webp 640w, /humanospace/luna-1024.webp 1024w" width="1024" height="1024" sizes="(max-width: 640px) 95vw, 850px" fetchpriority="low"></div><div class="hs-gravity" aria-label="Tripulación de Humanospace"><img draggable="false" src="/humanospace/founder-one-home-3d.webp" alt="Astronauta flotando" loading="lazy" decoding="async"><img draggable="false" src="/humanospace/crew-cat-one.webp" alt="Gato negro dormido" loading="lazy" decoding="async"><img draggable="false" src="/humanospace/perro.webp" alt="Perro blanco" loading="lazy" decoding="async"><img draggable="false" src="/humanospace/crew-cat-two.webp" alt="Gato negro flotando" loading="lazy" decoding="async"><img draggable="false" src="/humanospace/founder-two-home-3d.webp" alt="Astronauta con visor negro" loading="lazy" decoding="async"></div></div>
+<script type="module">
+  (window.agencyLater || ((job) => job()))(() => import("\/cdn\/shop\/t\/7\/assets\/agency-space.js?v=81205484964773121191796525628"));
+</script>
+
+
+
+
+      </footer>
+    </div>
+
+    
+
+    <div id="shopify-section-cart-drawer-section" class="shopify-section">
+  
+
+  <script type="module" src="/cdn/shop/t/7/assets/cart-drawer.js?v=129123240733586304381795194637" fetchpriority="low"></script>
+  <script type="module">
+  
+  const key = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const nth = (y, m, weekday, n) => {
+    const d = new Date(y, m, 1);
+    const shift = (weekday - d.getDay() + 7) % 7;
+    return new Date(y, m, 1 + shift + (n - 1) * 7);
+  };
+  const last = (y, m, weekday) => {
+    const d = new Date(y, m + 1, 0);
+    return new Date(y, m, d.getDate() - ((d.getDay() - weekday + 7) % 7));
+  };
+  const observed = (d) => {
+    const day = d.getDay();
+    if (day === 6) return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+    if (day === 0) return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    return d;
+  };
+  const holidays = new Set();
+  const year = new Date().getFullYear();
+  for (const y of [year, year + 1]) {
+    const thanks = nth(y, 10, 4, 4);
+    [
+      observed(new Date(y, 0, 1)),
+      nth(y, 0, 1, 3),
+      nth(y, 1, 1, 3),
+      last(y, 4, 1),
+      observed(new Date(y, 5, 19)),
+      observed(new Date(y, 6, 4)),
+      nth(y, 8, 1, 1),
+      thanks,
+      new Date(y, 10, thanks.getDate() + 1),
+      new Date(y, 11, 24),
+      observed(new Date(y, 11, 25)),
+      new Date(y, 11, 31),
+    ].forEach((d) => holidays.add(key(d)));
+  }
+  const working = (d) => d.getDay() !== 0 && d.getDay() !== 6 && !holidays.has(key(d));
+  const addWorkingDays = (n) => {
+    const d = new Date();
+    d.setHours(12, 0, 0, 0);
+    let left = n;
+    while (left > 0) {
+      d.setDate(d.getDate() + 1);
+      if (working(d)) left -= 1;
+    }
+    return d;
+  };
+  
+  const stamp = () => {
+    document.querySelectorAll('[data-bizdate]').forEach((el) => {
+      const d = addWorkingDays(Number(el.dataset.bizdate) || 0);
+      const text = d.toLocaleDateString('es-EC', { month: el.dataset.fmt === 'long' ? 'long' : 'short', day: 'numeric' });
+      if (el.textContent !== text) el.textContent = text;
+    });
+  };
+  stamp();
+  window.binaeryStampDates = stamp;
+
+  
+  if (!window.binaeryDateWatch) {
+    const inDate = (node) => (node.nodeType === 1 ? node : node.parentElement)?.closest('[data-bizdate]');
+    const holdsDate = (node) => node.nodeType === 1 && (node.matches('[data-bizdate]') || node.querySelector('[data-bizdate]'));
+    window.binaeryDateWatch = new MutationObserver((changes) => {
+      for (const change of changes) {
+        if (inDate(change.target) || [...change.addedNodes].some(holdsDate)) {
+          window.binaeryStampDates();
+          return;
+        }
+      }
+    });
+    window.binaeryDateWatch.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+</script>
+
+  <script type="module">
+    import { CartLinesUpdateEvent } from '@shopify/events';
+
+    
+    if (!window.binaeryManifestReady) {
+      window.binaeryManifestReady = true;
+
+      
+      document.addEventListener('click', async (event) => {
+        const button = event.target instanceof Element ? event.target.closest('[data-manifest-add]') : null;
+        if (!button) return;
+        event.preventDefault();
+        const id = String(button.getAttribute('data-manifest-add'));
+        
+        const count = Math.max(1, Number(button.getAttribute('data-manifest-count')) || 1);
+        const root = window.Shopify?.routes?.root || '/';
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        const deferred = CartLinesUpdateEvent.createPromise();
+        button.dispatchEvent(
+          new CartLinesUpdateEvent({
+            action: 'add',
+            context: 'product',
+            lines: [{ merchandiseId: id, quantity: count }],
+            promise: deferred.promise,
+          })
+        );
+        try {
+          const added = await fetch(`${root}cart/add.js`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ items: [{ id: Number(id), quantity: count }] }),
+          }).then((response) => response.json());
+          const cart = await fetch(`${root}cart.js`).then((response) => response.json());
+          deferred.resolve({
+            cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart),
+            detail: { didError: Boolean(added.status), items: cart.items, itemCount: count, source: 'agency-manifest' },
+          });
+        } catch (problem) {
+          deferred.reject(problem);
+          location.assign(`${root}cart`);
+        } finally {
+          button.disabled = false;
+          button.removeAttribute('aria-busy');
+        }
+      });
+
+    }
+  </script>
+
+  
+
+  <theme-drawer id="cart-drawer" data-skip-node-update="">
+    <dialog ref="panel" class="theme-drawer__dialog color-custom-drawer" aria-labelledby="cart-drawer-heading" cart-summary-sticky="true">
+      <cart-drawer-component auto-open="">
+        <template id="empty-cart-template">
+          
+    <div class="cart-drawer__content" aria-label="Carrito">
+      <h2 class="theme-drawer__title h4" id="cart-drawer-heading">
+        Tu carrito está vacío.
+      </h2>
+
+      <div class="cart-drawer__items">
+        
+
+
+
+
+
+
+
+
+
+<script src="/cdn/shop/t/7/assets/component-cart-items.js?v=127832818749408924831795194635" type="module" fetchpriority="low"></script>
+<script src="/cdn/shop/t/7/assets/component-cart-quantity-selector.js?v=168493463479860323171795194635" type="module" fetchpriority="low"></script>
+<script src="/cdn/shop/t/7/assets/volume-pricing-info.js?v=150538418000149674651795194648" type="module" fetchpriority="low"></script>
+
+
+
+
+<div class="cart-items__wrapper cart-items__wrapper--drawer-empty" data-cart-drawer-empty="" style="">
+  
+<img class="agency-manifest-pod hs-line" src="/humanospace/i0.svg" alt="" width="900" height="681" loading="lazy" decoding="async">
+      <p class="agency-manifest-pod__text">Elige un trabajo a precio fijo y aterriza aquí con su fecha de entrega.</p><a class="button cart-items__empty-button" href="/collections/all">
+      <span class="button-text">
+        Continuar la compra
+      </span>
+    </a></div>
+
+
+
+      </div>
+    </div>
+  
+        </template>
+
+        <div class="cart-drawer__inner cart-drawer--empty" data-hydration-key="cart-drawer-inner"><div class="theme-drawer__header">
+              <button on:click="#cart-drawer/close" class="theme-drawer__close-button cart-drawer__close-button--empty" type="button" aria-label="Cerrar">
+                <span class="svg-wrapper"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11.1765 12.025C11.4108 12.2594 11.7907 12.2594 12.025 12.025C12.2594 11.7907 12.2594 11.4108 12.025 11.1765L8.84931 8.00078L12.025 4.82505C12.2594 4.59073 12.2594 4.21083 12.025 3.97652C11.7907 3.7422 11.4108 3.7422 11.1765 3.97652L8.00078 7.15225L4.82505 3.97652C4.59073 3.7422 4.21083 3.7422 3.97652 3.97652C3.7422 4.21083 3.7422 4.59073 3.97652 4.82505L7.15225 8.00078L3.97652 11.1765C3.7422 11.4108 3.7422 11.7907 3.97652 12.025C4.21083 12.2594 4.59073 12.2594 4.82505 12.025L8.00078 8.84931L11.1765 12.025Z" fill="currentColor"></path>
+</svg>
+</span>
+              </button>
+            </div>
+          
+
+<cart-items-component class="cart-items-component" data-drawer="" view-event-trigger="dialog" data-section-id="cart-drawer-section" view-event-payload="{&quot;context&quot;:null,&quot;cart&quot;:null}">
+  
+
+    <div class="cart-drawer__content" aria-label="Carrito">
+      <h2 class="theme-drawer__title h4" id="cart-drawer-heading">
+        Tu carrito está vacío.
+      </h2>
+
+      <div class="cart-drawer__items">
+        
+
+
+
+
+
+
+
+
+
+<script src="/cdn/shop/t/7/assets/component-cart-items.js?v=127832818749408924831795194635" type="module" fetchpriority="low"></script>
+<script src="/cdn/shop/t/7/assets/component-cart-quantity-selector.js?v=168493463479860323171795194635" type="module" fetchpriority="low"></script>
+<script src="/cdn/shop/t/7/assets/volume-pricing-info.js?v=150538418000149674651795194648" type="module" fetchpriority="low"></script>
+
+
+
+
+<div class="cart-items__wrapper cart-items__wrapper--drawer-empty" data-cart-drawer-empty="" style="">
+  
+<img class="agency-manifest-pod hs-line" src="/humanospace/i0.svg" alt="" width="900" height="681" loading="lazy" decoding="async">
+      <p class="agency-manifest-pod__text">Elige un trabajo a precio fijo y aterriza aquí con su fecha de entrega.</p><a class="button cart-items__empty-button" href="/collections/all">
+      <span class="button-text">
+        Continuar la compra
+      </span>
+    </a></div>
+
+
+
+      </div>
+    </div>
+  
+
+</cart-items-component>
+
+
+
+        </div>
+      </cart-drawer-component>
+    </dialog>
+  </theme-drawer>
+
+  
+    </div>
+  
+
+
+    
+
+    
+
+
+
+
+
+
+<script type="module" src="/cdn/shop/t/7/assets/theme-drawer.js?v=50597297055209832711795194650" fetchpriority="low"></script>
+
+<script>
+  
+  (function () {
+    var drawerIds = (sessionStorage.getItem('theme-drawer-open') || '').split(',').filter(Boolean);
+    if (!drawerIds.length) return;
+
+    
+    if (!window.matchMedia('(min-width: 990px)').matches) return;
+
+    var dialogs = [];
+    for (var i = 0; i < drawerIds.length; i++) {
+      var drawer = document.getElementById(drawerIds[i]);
+      if (!drawer) continue;
+
+      drawer.setAttribute('open', '');
+
+      
+      drawer.style.setProperty('--drawer-stack-order', String(i + 1));
+
+      var dialog = drawer.querySelector('dialog');
+      if (dialog) {
+        dialog.setAttribute('open', '');
+        dialog.classList.add('theme-drawer__dialog-instant');
+        dialogs.push(dialog);
+      }
+
+      
+      drawer.dispatchEvent(new CustomEvent('theme-drawer:restoring'));
+    }
+
+    
+    var pageWrapper = document.querySelector('.page-wrapper');
+    if (pageWrapper && dialogs.length > 0) {
+      pageWrapper.style.transition = 'none';
+      pageWrapper.classList.add('page-wrapper--drawer-open');
+    }
+
+    
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (pageWrapper) pageWrapper.style.transition = '';
+        for (var j = 0; j < dialogs.length; j++) {
+          dialogs[j].classList.remove('theme-drawer__dialog-instant');
+        }
+      });
+    });
+  })();
+</script>
+
+<script type="module">
+  const pageWrapper = document.querySelector('.page-wrapper');
+  const squeezeQuery = window.matchMedia('(min-width: 990px)');
+
+  
+  document.addEventListener('theme-drawer:open', () => {
+    if (squeezeQuery.matches) {
+      pageWrapper?.classList.add('page-wrapper--drawer-open');
+    }
+  });
+
+  document.addEventListener('theme-drawer:close', () => {
+    const openDrawer = document.querySelector('theme-drawer[open]');
+    if (!openDrawer) {
+      pageWrapper?.classList.remove('page-wrapper--drawer-open');
+    }
+  });
+
+  squeezeQuery.addEventListener('change', () => {
+    const openDrawer = document.querySelector('theme-drawer[open]');
+    pageWrapper?.classList.toggle('page-wrapper--drawer-open', Boolean(openDrawer) && squeezeQuery.matches);
+  });
+
+  
+  function persistDrawerState() {
+    const openDrawers = Array.from(document.querySelectorAll('theme-drawer[open]:not([no-persist])'));
+    if (!openDrawers.length) {
+      sessionStorage.removeItem('theme-drawer-open');
+      return;
+    }
+
+    openDrawers.sort((a, b) => {
+      const orderA = Number(a.style.getPropertyValue('--drawer-stack-order') || 0);
+      const orderB = Number(b.style.getPropertyValue('--drawer-stack-order') || 0);
+      return orderA - orderB;
+    });
+
+    sessionStorage.setItem('theme-drawer-open', openDrawers.map((d) => d.id).join(','));
+  }
+
+  document.addEventListener('theme-drawer:open', persistDrawerState);
+  document.addEventListener('theme-drawer:close', persistDrawerState);
+</script>
+
+    
+
+<script src="/cdn/shop/t/7/assets/ui-sound.js?v=175792932238132818121795194649" type="module" fetchpriority="low"></script>
+
+<ui-sound class="ui-sound" hidden="">
+  <button type="button" class="ui-sound__toggle" ref="toggle" on:click="/toggle" aria-pressed="true">
+    <span class="visually-hidden">Sonido al pulsar</span>
+    <span class="ui-sound__bars" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+  </button>
+</ui-sound>
+
+
+
+    
+
+<script src="/cdn/shop/t/7/assets/motion-toggle.js?v=158940346444580287781795818889" type="module" fetchpriority="low"></script>
+
+<motion-toggle class="motion-toggle" hidden="">
+  <button type="button" class="motion-toggle__button" ref="toggle" on:click="/toggle" aria-pressed="false">
+    <span class="visually-hidden">Pausar animación</span>
+    <svg class="motion-toggle__icon motion-toggle__icon--pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M5 3v10M11 3v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+    </svg>
+    <svg class="motion-toggle__icon motion-toggle__icon--play" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M5.5 3.2v9.6l7.4-4.8z" fill="currentColor"></path>
+    </svg>
+  </button>
+</motion-toggle>
+
+
+
+    
+
+  
+
+    <style>
+  [data-away],
+  [data-away]::before,
+  [data-away]::after,
+  [data-away] *,
+  [data-away] *::before,
+  [data-away] *::after {
+    animation-play-state: paused !important;
+  }
+
+  [data-rest],
+  [data-rest]::before,
+  [data-rest]::after {
+    animation-play-state: paused !important;
+  }
+
+  :root[data-scrolling] [data-endless-motion],
+  :root[data-scrolling] [data-endless-motion]::before,
+  :root[data-scrolling] [data-endless-motion]::after {
+    animation-play-state: paused !important;
+  }
+</style>
+<script>
+  (() => {
+    if (!('IntersectionObserver' in window)) return;
+    const wide = matchMedia('(min-width: 990px)');
+    const webkit = navigator.vendor === 'Apple Computer, Inc.';
+    let watch = null;
+    const warmed = new WeakSet();
+    const warm = (part) => {
+      if (warmed.has(part)) return;
+      warmed.add(part);
+      const load = () => {
+        for (const motion of part.getAnimations({ subtree: true })) {
+          const effect = motion.effect;
+          
+          if (!effect || !effect.target || effect.pseudoElement || effect.getComputedTiming().iterations !== Infinity) continue;
+          for (const picture of effect.target.querySelectorAll('img[loading="lazy"]')) picture.loading = 'eager';
+        }
+      };
+      
+      
+      const settled = () => {
+        if (document.documentElement.hasAttribute('data-scrolling')) setTimeout(settled, 300);
+        else load();
+      };
+      if (webkit) setTimeout(settled, 200);
+      else if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 800 });
+      else setTimeout(load, 200);
+    };
+    
+    let own = null;
+    let parts = new WeakMap();
+    const mark = (entries) => {
+      for (const entry of entries) {
+        
+        const away = !entry.isIntersecting && entry.boundingClientRect.height > 0;
+        entry.target.toggleAttribute('data-away', away);
+        if (!away) warm(entry.target);
+        
+        const mine = parts.get(entry.target);
+        if (!mine || !own) continue;
+        for (const element of mine) {
+          if (away) {
+            own.unobserve(element);
+            element.removeAttribute('data-rest');
+          } else own.observe(element);
+        }
+      }
+    };
+    let seen = new WeakSet();
+    const rest = (entries) => {
+      for (const entry of entries) {
+        const box = entry.boundingClientRect;
+        
+        entry.target.toggleAttribute('data-rest', !entry.isIntersecting && box.width + box.height > 0);
+      }
+    };
+    const scan = () => {
+      if (!own) return;
+      for (const motion of document.getAnimations()) {
+        const effect = motion.effect;
+        const target = effect && effect.target;
+        if (!target || seen.has(target) || effect.getComputedTiming().iterations !== Infinity) continue;
+        seen.add(target);
+        if (webkit) target.setAttribute('data-endless-motion', '');
+        const part = target.closest('main .shopify-section, footer.agency-footer');
+        if (part) {
+          if (!parts.has(part)) parts.set(part, new Set());
+          parts.get(part).add(target);
+          if (part.hasAttribute('data-away')) continue;
+        }
+        own.observe(target);
+      }
+    };
+    let asked = false;
+    const later = () => {
+      if (asked) return;
+      asked = true;
+      const go = () => {
+        asked = false;
+        scan();
+      };
+      
+      if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 });
+      else setTimeout(go, 300);
+    };
+    const build = () => {
+      const root = wide.matches ? document.querySelector('.page-wrapper') : null;
+      watch?.disconnect();
+      watch = new IntersectionObserver(mark, { root, rootMargin: '100% 0px' });
+      for (const part of document.querySelectorAll('main .shopify-section, footer.agency-footer')) watch.observe(part);
+      own?.disconnect();
+      seen = new WeakSet();
+      parts = new WeakMap();
+      
+      own = new IntersectionObserver(rest, { root, rootMargin: '300px 100000px' });
+      later();
+    };
+    build();
+    wide.addEventListener('change', build);
+    
+    if (webkit) {
+      const page = document.documentElement;
+      let still = 0;
+      const settle = () => {
+        still = 0;
+        page.removeAttribute('data-scrolling');
+      };
+      document.addEventListener('scroll', () => {
+        if (!page.hasAttribute('data-scrolling')) page.setAttribute('data-scrolling', '');
+        clearTimeout(still);
+        still = setTimeout(settle, 160);
+      }, { passive: true, capture: true });
+    }
+    document.addEventListener('animationstart', later, true);
+    addEventListener('load', later);
+    document.addEventListener('shopify:section:load', (event) => watch?.observe(event.target));
+  })();
+</script>
+
+
+    
+
+
+
+
+
+
+
+
+
+
+<script src="/cdn/shop/t/7/assets/dialog.js?v=63938224858955938561795194636" type="module"></script>
+
+<script src="/cdn/shop/t/7/assets/predictive-search.js?v=15475842567255168871795194649" type="module" fetchpriority="low"></script>
+
+<dialog-component id="search-modal" class="search-modal">
+  <dialog ref="dialog" on:click="/closeDialogOnClickOutside" on:keydown="/closeDialogOnEscapePress" class="search-modal__content dialog-modal" scroll-lock="" aria-labelledby="search-modal-heading">
+    <h2 id="search-modal-heading" class="visually-hidden">
+      Buscar
+    </h2>
+    <predictive-search-component class="predictive-search color-custom-popover" style="--product-corner-radius: 0px; --card-corner-radius: 4px;" data-section-id="predictive-search" data-testid="search-component--modal" role="search" aria-label="Buscar">
+      <form action="#" method="get" role="search" class="predictive-search-form" ref="form" on:keydown="/onSearchKeyDown">
+        <div class="predictive-search-form__header">
+          <div class="predictive-search-form__header-inner">
+            <label for="cmdk-input" class="visually-hidden">Buscar</label>
+            <input class="search-input" id="cmdk-input" type="search" name="q" role="combobox" aria-expanded="false" aria-owns="predictive-search-results" aria-controls="predictive-search-results" aria-haspopup="listbox" aria-autocomplete="list" autocomplete="off" placeholder="Buscar" ref="searchInput" on:input="/search" on:keydown="/onSearchKeyDown">
+            <input name="options[prefix]" type="hidden" value="last">
+            <span class="svg-wrapper predictive-search__icon">
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="4.75" stroke="currentColor" stroke-width="var(--icon-stroke-width)"></circle><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="var(--icon-stroke-width)" d="m12.5 12.5 3.25 3.25"></path></svg>
+
+            </span>
+            <button type="button" class="button-unstyled predictive-search__reset-button" ref="resetButton" hidden="" on:click="/resetSearch">
+              Limpiar
+            </button>
+          </div>
+          <button type="button" class="button predictive-search__close-modal-button" aria-label="Cerrar diálogo" on:click="dialog-component/closeDialog" ref="closeModalButton">
+            <span class="svg-wrapper">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11.1765 12.025C11.4108 12.2594 11.7907 12.2594 12.025 12.025C12.2594 11.7907 12.2594 11.4108 12.025 11.1765L8.84931 8.00078L12.025 4.82505C12.2594 4.59073 12.2594 4.21083 12.025 3.97652C11.7907 3.7422 11.4108 3.7422 11.1765 3.97652L8.00078 7.15225L4.82505 3.97652C4.59073 3.7422 4.21083 3.7422 3.97652 3.97652C3.7422 4.21083 3.7422 4.59073 3.97652 4.82505L7.15225 8.00078L3.97652 11.1765C3.7422 11.4108 3.7422 11.7907 3.97652 12.025C4.21083 12.2594 4.59073 12.2594 4.82505 12.025L8.00078 8.84931L11.1765 12.025Z" fill="currentColor"></path>
+</svg>
+
+            </span>
+          </button>
+        </div>
+
+        <div class="predictive-search-form__content-wrapper">
+          <div class="predictive-search-form__content" ref="predictiveSearchResults" on:click="/handleModalClick">
+            
+
+<div id="predictive-search-results" class="predictive-search-dropdown" role="listbox" aria-expanded="true" style="--color-shadow: rgb(var(--color-foreground-rgb) / 0.1);">
+  
+    <div class="predictive-search-results__inner">
+      
+      
+        
+        
+        
+          <div id="predictive-search-products" class="predictive-search-results__products" data-testid="products-list-default--modal">
+  
+    <h4 class="predictive-search-results__title">
+      Productos
+    </h4>
+    <ul class="predictive-search-results__list predictive-search-results__wrapper-products list-unstyled">
+      
+      
+        <li class="predictive-search-results__card predictive-search-results__card--product" ref="resultsItems[]">
+          
+<product-component class="resource-card__wrapper" view-event-payload="{&quot;product&quot;:{&quot;id&quot;:15511300702443,&quot;title&quot;:&quot;Accessibility audit&quot;,&quot;handle&quot;:&quot;accessibility-audit&quot;,&quot;selectedVariant&quot;:null},&quot;context&quot;:&quot;search&quot;,&quot;selectedOptions&quot;:[]}"><div class="resource-card" data-resource-type="product">
+  <a class="resource-card__link" href="/products/accessibility-audit">
+    <span class="visually-hidden">
+      Auditoría de accesibilidad
+    </span>
+  </a>
+  <div class="resource-card__media" style="--resource-card-aspect-ratio: 4 / 5;">
+      
+      
+
+        <img src="/cdn/shop/files/accessibility-audit-1.jpg?v=1795197521&amp;width=500" alt="" srcset="/cdn/shop/files/accessibility-audit-1.jpg?v=1795197521&amp;width=240 240w, /cdn/shop/files/accessibility-audit-1.jpg?v=1795197521&amp;width=352 352w" width="500" height="500" loading="lazy" class="resource-card__image" sizes="auto" ref="" style="object-position: 50.0% 50.0%;">
+
+          <img src="/cdn/shop/files/accessibility-audit-2.jpg?v=1795197521&amp;width=500" alt="Auditoría de accesibilidad" srcset="/cdn/shop/files/accessibility-audit-2.jpg?v=1795197521&amp;width=240 240w, /cdn/shop/files/accessibility-audit-2.jpg?v=1795197521&amp;width=352 352w" width="500" height="500" loading="lazy" class="resource-card__image resource-card__image--secondary" sizes="auto" ref="" data-media-id="47556730585323" style="object-position: 50.0% 50.0%;">
+</div>
+
+  <div class="resource-card__content">
+    <p class="resource-card__title paragraph">Auditoría de accesibilidad</p>
+
+    
+      
+
+<div ref="priceContainer">
+  
+    
+    
+      <span class="price"><bdi>$950.00</bdi></span>
+    
+  
+</div>
+    
+  </div>
+</div></product-component>
+
+        </li>
+      
+        <li class="predictive-search-results__card predictive-search-results__card--product" ref="resultsItems[]">
+          
+<product-component class="resource-card__wrapper" view-event-payload="{&quot;product&quot;:{&quot;id&quot;:15511296082155,&quot;title&quot;:&quot;Conversion audit&quot;,&quot;handle&quot;:&quot;conversion-audit&quot;,&quot;selectedVariant&quot;:null},&quot;context&quot;:&quot;search&quot;,&quot;selectedOptions&quot;:[]}"><div class="resource-card" data-resource-type="product">
+  <a class="resource-card__link" href="/products/conversion-audit">
+    <span class="visually-hidden">
+      Auditoría de la conversión
+    </span>
+  </a>
+  <div class="resource-card__media" style="--resource-card-aspect-ratio: 4 / 5;">
+      
+      
+
+        <img src="/cdn/shop/files/conversion-audit-1.jpg?v=1795197621&amp;width=500" alt="" srcset="/cdn/shop/files/conversion-audit-1.jpg?v=1795197621&amp;width=240 240w, /cdn/shop/files/conversion-audit-1.jpg?v=1795197621&amp;width=352 352w" width="500" height="500" loading="lazy" class="resource-card__image" sizes="auto" ref="" style="object-position: 50.0% 50.0%;">
+
+          <img src="/cdn/shop/files/conversion-audit-2.jpg?v=1795197621&amp;width=500" alt="Auditoría de la conversión" srcset="/cdn/shop/files/conversion-audit-2.jpg?v=1795197621&amp;width=240 240w, /cdn/shop/files/conversion-audit-2.jpg?v=1795197621&amp;width=352 352w" width="500" height="500" loading="lazy" class="resource-card__image resource-card__image--secondary" sizes="auto" ref="" data-media-id="47556786028779" style="object-position: 50.0% 50.0%;">
+</div>
+
+  <div class="resource-card__content">
+    <p class="resource-card__title paragraph">Auditoría de la conversión</p>
+
+    
+      
+
+<div ref="priceContainer">
+  
+    
+    
+      <span class="price"><bdi>$1,950.00</bdi></span>
+    
+  
+</div>
+    
+  </div>
+</div></product-component>
+
+        </li>
+      
+        <li class="predictive-search-results__card predictive-search-results__card--product" ref="resultsItems[]">
+          
+<product-component class="resource-card__wrapper" view-event-payload="{&quot;product&quot;:{&quot;id&quot;:15511302078699,&quot;title&quot;:&quot;Dev hours&quot;,&quot;handle&quot;:&quot;10-dev-hours&quot;,&quot;selectedVariant&quot;:null},&quot;context&quot;:&quot;search&quot;,&quot;selectedOptions&quot;:[]}"><div class="resource-card" data-resource-type="product">
+  <a class="resource-card__link" href="/products/10-dev-hours">
+    <span class="visually-hidden">
+      Horas de dev
+    </span>
+  </a>
+  <div class="resource-card__media" style="--resource-card-aspect-ratio: 4 / 5;">
+      
+      
+
+        <img src="/cdn/shop/files/10-dev-hours-1_6d1f96d9-91eb-4a98-a716-012ac8e4e556.jpg?v=1795197442&amp;width=500" alt="" srcset="/cdn/shop/files/10-dev-hours-1_6d1f96d9-91eb-4a98-a716-012ac8e4e556.jpg?v=1795197442&amp;width=240 240w, /cdn/shop/files/10-dev-hours-1_6d1f96d9-91eb-4a98-a716-012ac8e4e556.jpg?v=1795197442&amp;width=352 352w" width="500" height="500" loading="lazy" class="resource-card__image" sizes="auto" ref="" style="object-position: 50.0% 50.0%;">
+
+          <img src="/cdn/shop/files/10-dev-hours-2_76f14b56-d127-4992-80dc-453435ad0a4c.jpg?v=1795197442&amp;width=500" alt="Horas de dev" srcset="/cdn/shop/files/10-dev-hours-2_76f14b56-d127-4992-80dc-453435ad0a4c.jpg?v=1795197442&amp;width=240 240w, /cdn/shop/files/10-dev-hours-2_76f14b56-d127-4992-80dc-453435ad0a4c.jpg?v=1795197442&amp;width=352 352w" width="500" height="500" loading="lazy" class="resource-card__image resource-card__image--secondary" sizes="auto" ref="" data-media-id="47556660953323" style="object-position: 50.0% 50.0%;">
+</div>
+
+  <div class="resource-card__content">
+    <p class="resource-card__title paragraph">Horas de dev</p>
+
+    
+      
+
+<div ref="priceContainer">
+  
+    
+    
+      <span class="price"><bdi>$135.00</bdi></span>
+    
+  
+</div>
+    
+  </div>
+</div></product-component>
+
+        </li>
+      
+        <li class="predictive-search-results__card predictive-search-results__card--product" ref="resultsItems[]">
+          
+<product-component class="resource-card__wrapper" view-event-payload="{&quot;product&quot;:{&quot;id&quot;:15511296901355,&quot;title&quot;:&quot;Landing page&quot;,&quot;handle&quot;:&quot;landing-page&quot;,&quot;selectedVariant&quot;:null},&quot;context&quot;:&quot;search&quot;,&quot;selectedOptions&quot;:[]}"><div class="resource-card" data-resource-type="product">
+  <a class="resource-card__link" href="/products/landing-page">
+    <span class="visually-hidden">
+      Página de aterrizaje
+    </span>
+  </a>
+  <div class="resource-card__media" style="--resource-card-aspect-ratio: 4 / 5;">
+      
+      
+
+        <img src="/cdn/shop/files/landing-page-1.jpg?v=1795197592&amp;width=500" alt="" srcset="/cdn/shop/files/landing-page-1.jpg?v=1795197592&amp;width=240 240w, /cdn/shop/files/landing-page-1.jpg?v=1795197592&amp;width=352 352w" width="500" height="500" loading="lazy" class="resource-card__image" sizes="auto" ref="" style="object-position: 50.0% 50.0%;">
+
+          <img src="/cdn/shop/files/landing-page-2.jpg?v=1795197592&amp;width=500" alt="Página de aterrizaje" srcset="/cdn/shop/files/landing-page-2.jpg?v=1795197592&amp;width=240 240w, /cdn/shop/files/landing-page-2.jpg?v=1795197592&amp;width=352 352w" width="500" height="500" loading="lazy" class="resource-card__image resource-card__image--secondary" sizes="auto" ref="" data-media-id="47556775510251" style="object-position: 50.0% 50.0%;">
+</div>
+
+  <div class="resource-card__content">
+    <p class="resource-card__title paragraph">Página de aterrizaje</p>
+
+    
+      
+
+<div ref="priceContainer">
+  
+    
+    
+      <span class="price"><bdi>$1,500.00</bdi></span>
+    
+  
+</div>
+    
+  </div>
+</div></product-component>
+
+        </li>
+      
+    </ul>
+  
+</div>
+
+        
+      
+    </div>
+  
+</div>
+
+          </div>
+
+          <div class="predictive-search-form__footer">
+            <button class="button predictive-search__search-button" ref="viewAllButton">
+              Ver todo
+            </button>
+          </div>
+        </div>
+      </form>
+    </predictive-search-component>
+  </dialog>
+</dialog-component>
+
+
+
+
+    
+      <script src="/cdn/shop/t/7/assets/gift-card-recipient-form.js?v=170482155849799299241795194636" type="module" fetchpriority="low"></script>
+
+
+
+
+<quick-add-dialog id="quick-add-dialog">
+  <dialog class="quick-add-modal dialog-modal color-custom-popover" ref="dialog" scroll-lock="">
+    <button ref="closeButton" on:click="/closeDialog" class="button button-unstyled close-button quick-add-modal__close" aria-label="Cerrar diálogo"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11.1765 12.025C11.4108 12.2594 11.7907 12.2594 12.025 12.025C12.2594 11.7907 12.2594 11.4108 12.025 11.1765L8.84931 8.00078L12.025 4.82505C12.2594 4.59073 12.2594 4.21083 12.025 3.97652C11.7907 3.7422 11.4108 3.7422 11.1765 3.97652L8.00078 7.15225L4.82505 3.97652C4.59073 3.7422 4.21083 3.7422 3.97652 3.97652C3.7422 4.21083 3.7422 4.59073 3.97652 4.82505L7.15225 8.00078L3.97652 11.1765C3.7422 11.4108 3.7422 11.7907 3.97652 12.025C4.21083 12.2594 4.59073 12.2594 4.82505 12.025L8.00078 8.84931L11.1765 12.025Z" fill="currentColor"></path>
+</svg>
+</button>
+
+    <product-component id="quick-add-modal-content" class="quick-add-modal__content" view-event-trigger="dialog"></product-component>
+  </dialog>
+</quick-add-dialog>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+    
+  <script>
+      
+      if (!document.querySelector('.agency-orb__cockpit-art')) window.agencyPaintedNow && window.agencyPaintedNow();
+    </script>
+  <div id="shopify-block-AR3YvUGRQbSswb2thQ__6098865773654951814" class="shopify-block shopify-app-block"><div id="atomato-app" data-product-id="" data-collections="" data-currency="$" data-customer-id="" data-customer-name="" data-customer-last-name="" data-css-href="https://cdn.shopify.com/extensions/01a27f20-b3a1-7fe3-af96-36e271a3ff9e/atomato-223/assets/app.min.css" data-js-href="https://cdn.shopify.com/extensions/01a27f20-b3a1-7fe3-af96-36e271a3ff9e/atomato-223/assets/app.min.js"></div>
+
+
+</div>
+
+
+</body></html>
