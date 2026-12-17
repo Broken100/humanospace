@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="editorial" viewBox="0 0 160 80">
+    <text x="80" y="55" text-anchor="middle" font-family="Georgia,serif" font-size="60" font-weight="bold" letter-spacing="-2" textLength="132" lengthAdjust="spacingAndGlyphs">Logo</text>
+  </symbol>
+  <symbol id="orbit" viewBox="0 0 160 80">
+    <g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linejoin="round">
+      <path d="M10 25v21q0 7 7 7h17"/>
+      <rect x="40" y="27" width="31" height="26" rx="12"/>
+      <path d="M110 34q-3-7-13-7h-5q-13 0-13 13t13 13h6q12 0 12-10H95"/>
+      <rect x="119" y="27" width="31" height="26" rx="12"/>
+    </g>
+  </symbol>
+  <symbol id="signature" viewBox="0 0 160 80">
+    <g transform="rotate(-8 80 40) skewX(-12) translate(8 0)" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 41C41 33 52 2 35 10S27 60 13 54C3 49 25 43 37 51Q45 56 53 45"/>
+      <path d="M66 31C52 29 46 57 60 53C73 49 74 24 65 33Q68 42 81 35M99 36C92 23 74 44 81 51C88 58 99 40 100 32C102 53 91 79 80 69C71 60 105 52 116 38"/>
+      <path d="M130 32C117 27 108 56 122 53C136 49 137 24 128 33Q131 45 147 36"/>
+    </g>
+  </symbol>
+  <symbol id="poster" viewBox="0 0 160 80">
+    <path fill-rule="evenodd" d="M22 16h12v38h10v10H22zM46 28q0-13 14-13t14 13v24q0 13-14 13T46 52zM57 27v26q0 3 3 3t3-3V27q0-3-3-3t-3 3M106 34H95v-7q0-3-3-3t-3 3v26q0 3 3 3t3-3v-7h-4v-8h15v26h-7l-1-4q-3 5-9 5-11 0-11-13V28q0-13 14-13t14 13zM110 28q0-13 14-13t14 13v24q0 13-14 13t-14-13zM121 27v26q0 3 3 3t3-3V27q0-3-3-3t-3 3"/>
+  </symbol>
+  <symbol id="round" viewBox="0 0 160 80">
+    <g stroke="currentColor" fill="none" stroke-width="10" stroke-linecap="round">
+      <path d="M21 15v30q0 6 6 6"/>
+      <circle cx="50" cy="38" r="13"/>
+      <circle cx="88" cy="38" r="13"/>
+      <path d="M101 26v26q0 20-23 13"/>
+      <circle cx="127" cy="38" r="13"/>
+    </g>
+  </symbol>
+  <symbol id="speed" viewBox="0 0 160 80">
+    <g transform="translate(15 0) skewX(-20)">
+      <text x="80" y="56" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="45" font-weight="900" textLength="133" lengthAdjust="spacingAndGlyphs">LOGO</text>
+      <path d="M14 62h126L14 66z"/>
+    </g>
+  </symbol>
+  <symbol id="classic" viewBox="0 0 160 80">
+    <text x="80" y="54" text-anchor="middle" font-family="Times New Roman,serif" font-size="42" letter-spacing="4" textLength="142" lengthAdjust="spacingAndGlyphs">LOGO</text>
+  </symbol>
+  <symbol id="pixel" viewBox="0 0 160 80">
+    <g transform="translate(11 14) scale(6)" fill-rule="evenodd">
+      <path d="M0 0h2v5h3v2H0zM7 2h3v1h1v3h-1v1H7V6H6V3h1zM8 3v3h1V3zM13 2h4v7h-1v1h-4V9h3V7h-2V6h-1V3h1zM14 3v3h1V3zM19 2h3v1h1v3h-1v1h-3V6h-1V3h1zM20 3v3h1V3z"/>
+    </g>
+  </symbol>
+  <symbol id="script" viewBox="0 0 160 80">
+    <text x="80" y="55" text-anchor="middle" font-family="Georgia,serif" font-size="62" font-style="italic" textLength="125" lengthAdjust="spacingAndGlyphs">Logo</text>
+    <path d="M5 66q18-9 67-5Q32 62 5 71z"/>
+  </symbol>
+  <symbol id="outline" viewBox="0 0 160 80">
+    <text x="80" y="56" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="47" font-weight="900" fill="none" stroke="currentColor" stroke-width="1.7" textLength="141" lengthAdjust="spacingAndGlyphs">LOGO</text>
+  </symbol>
+</svg>

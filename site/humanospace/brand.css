@@ -1,0 +1,24 @@
+.hs-logo{display:block;object-fit:contain;object-position:left center}
+.hs-head{width:clamp(136px,14vw,196px);height:auto;max-width:none;transition:width .45s ease}
+.header-logo:has(.hs-head),.header-logo__solid-header-image-container:has(.hs-head){width:auto!important;max-width:none!important;overflow:visible}
+.hs-foot{width:100%;height:auto}
+:root[data-logo-icon] .hs-head{width:34px}
+@media(max-width:650px){.hs-head{width:clamp(105px,34vw,146px)}}
+.agency-sky__crew{position:absolute;z-index:2;inset-inline-end:4%;inset-block-end:5rem;display:block!important;inline-size:11.5em;block-size:8.5em;font-size:clamp(1rem,1.9vw,2rem);scale:-1 1}
+.agency-sky__crew img{object-fit:contain}
+.agency-founders__film--still{display:grid!important;opacity:1!important}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-motion=paused]) .agency-sky__crew img{animation:hs-float 6s ease-in-out infinite alternate}
+ :root:not([data-motion=paused]) .agency-sky__crew img:nth-child(even){animation-delay:-3s}
+}
+@keyframes hs-float{to{translate:0 -.45em}}
+#hs-picker{position:fixed;z-index:2147483646;left:14px;bottom:70px;color:white;background:#10141ded;border:1px solid #ffffff36;box-shadow:0 10px 40px #0005;border-radius:19px;padding:12px;width:min(246px,calc(100vw - 28px));font:14px/1.4 Arial,sans-serif;backdrop-filter:blur(16px)}
+#hs-picker summary{cursor:pointer;font-weight:600;padding:4px 6px}
+#hs-picker:not([open]){width:auto;padding:6px 10px}
+#hs-picker button{display:flex;width:100%;gap:12px;align-items:center;background:#ffffff08;color:#b6c4d9;border:1px solid transparent;border-radius:12px;padding:12px 9px;margin-top:6px;cursor:pointer;font:13px Arial,sans-serif}
+#hs-picker button[aria-pressed=true]{border-color:#62ebd6;background:#62ebd612;color:white}
+#hs-picker button{flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;font-size:12px}
+#hs-picker img{width:100%;height:36px;object-fit:contain;object-position:left center}
+#hs-picker a{display:block;color:#83efdf;font:13px Arial,sans-serif;text-align:center;padding:12px 0 3px}
+@media(max-width:700px){#hs-picker{bottom:62px}}
+
