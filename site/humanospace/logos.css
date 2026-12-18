@@ -7,13 +7,14 @@
   mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)
 }
 .hs-logos__row{display:flex;width:max(200%,1360px)}
-.hs-logos__row + .hs-logos__row{margin-top:clamp(12px,1.6vw,26px)}
-.hs-logos__row > div{flex:0 0 50%;display:grid;grid-template-columns:repeat(5,1fr);justify-items:center}
-.hs-logos__row svg{display:block;width:74%;max-width:190px;height:auto;aspect-ratio:2;fill:currentColor}
+.hs-logos__row > div{flex:0 0 50%;display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;align-items:center}
+.hs-logos__row svg{display:block;width:auto;max-width:86%;height:clamp(40px,4.6vw,76px);fill:currentColor}
+.hs-logos__humano{aspect-ratio:52/48}
+.hs-logos__google{aspect-ratio:148/48;height:clamp(30px,3.4vw,56px)!important}
+.hs-logos__palabras{aspect-ratio:190/98}
 @keyframes hs-logos-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @media(prefers-reduced-motion:no-preference){
   .hs-logos__row{animation:hs-logos-right 34s linear infinite paused}
-  .hs-logos__row + .hs-logos__row{animation-duration:41s;animation-delay:-10s}
   :root:not([data-motion=paused]) .hs-logos.is-visible .hs-logos__row{animation-play-state:running}
 }
 @media(prefers-reduced-motion:reduce){
@@ -21,5 +22,4 @@
   .hs-logos__row{width:100%}
   .hs-logos__row > div{flex-basis:100%}
   .hs-logos__row > div[aria-hidden]{display:none}
-  .hs-logos__row svg{width:90%}
 }
