@@ -21,14 +21,10 @@ function copy(s){
  .replace(/ecommerce (?:y|o) ecommerce/gi,'ecommerce').replace(/(?:socio|partner) (?:Gold )?de ecommerce/gi,'Especialista en ecommerce')
 }
 function logoBanner(){
- const rows=[
-   ['editorial','orbit','signature','poster','round'],
-   ['speed','classic','pixel','script','outline']
- ]
- return rows.map(styles=>{
-   const logos=styles.map(style=>`<svg viewBox="0 0 160 80" aria-hidden="true"><use href="/humanospace/lettering.svg#${style}"></use></svg>`).join('')
-   return `<div class="hs-logos__row"><div>${logos}</div><div aria-hidden="true">${logos}</div></div>`
- }).join('')
+ // Una sola fila con los logos reales: astronauta, Google y letras Humano Space (marcas.svg).
+ const logos=[['humano','0 0 52 48'],['google','0 0 148 48'],['palabras','0 0 190 98']]
+ const half=[...logos,...logos].map(([id,box])=>`<svg class="hs-logos__${id}" viewBox="${box}" aria-hidden="true"><use href="/humanospace/marcas.svg#${id}"></use></svg>`).join('')
+ return `<div class="hs-logos__row"><div>${half}</div><div aria-hidden="true">${half}</div></div>`
 }
 module.exports=function visual($){
  function visit(e){
@@ -49,7 +45,7 @@ module.exports=function visual($){
  $('[data-space-drift],.agency-flight__anchor,.agency-flight__mast,.agency-flight__arm,.agency-flight__puff,.agency-flight__bed-moon').remove()
  if(home){
    $('head').append('<link rel="stylesheet" href="/humanospace/logos.css"><script defer src="/humanospace/logos.js"></script>')
-   $('.agency-logos').replaceWith($('<div class="hs-logos" role="img" aria-label="Logo en diez estilos tipográficos">').html(logoBanner()))
+   $('.agency-logos').replaceWith($('<div class="hs-logos" role="img" aria-label="Logos de Humano Space y Google">').html(logoBanner()))
  }else{
    $('.agency-logos').html('<div class="hs-generic"><img class="agency-logos__image" src="/humanospace/logo.svg" alt="Logo"></div>')
  }
