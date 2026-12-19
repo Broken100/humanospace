@@ -22,3 +22,19 @@
 #hs-picker a{display:block;color:#83efdf;font:13px Arial,sans-serif;text-align:center;padding:12px 0 3px}
 @media(max-width:700px){#hs-picker{bottom:62px}}
 
+/* Submarca QR.humanospace: acceso al panel de placas */
+.header__end:has(.hs-qr){display:flex;align-items:center;gap:10px}
+.hs-qr{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border:1px solid rgb(255 255 255/.22);border-radius:999px;color:#f4f5fa;text-decoration:none;font:500 12px/1 "Space Mono",ui-monospace,monospace;letter-spacing:.04em;background:rgb(10 12 18/.35);backdrop-filter:blur(8px);transition:border-color .2s,background .2s;white-space:nowrap}
+.hs-qr:hover,.hs-qr:focus-visible{border-color:#60a5fa;background:rgb(59 130 246/.16)}
+.hs-qr svg,.hs-qr-foot svg{flex:none;fill:currentColor;color:currentColor}
+.hs-qr svg{width:20px;height:19px}
+.hs-qr b{font-weight:700;color:#7dd3fc}
+.hs-qr__dot{opacity:.8}
+.agency-menu__qr{margin-top:.5rem}
+.hs-qr-foot{display:flex;align-items:center;gap:12px;margin-top:4px;padding:12px 14px;border:1px solid rgb(255 255 255/.14);border-radius:14px;color:inherit;text-decoration:none;max-width:320px;transition:border-color .2s}
+.hs-qr-foot:hover{border-color:#60a5fa}
+.hs-qr-foot svg{width:30px;height:28px}
+.hs-qr-foot b{display:block;font:700 15px/1.2 "Space Mono",ui-monospace,monospace;color:#7dd3fc}
+.hs-qr-foot b span{color:inherit;opacity:.75;font-weight:500}
+.hs-qr-foot small{display:block;margin-top:3px;font-size:12px;opacity:.7}
+@media(max-width:749px){.hs-qr{display:none}}
