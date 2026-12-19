@@ -47,7 +47,6 @@ for(const path of paths){
  require('./humanospace.cjs')($)
  require('./policies.cjs')($,path)
  require('./contact.cjs').connectEmail($)
- require('./submarca.cjs')($)
  let html=$.html().replaceAll('\\/\\/www.binaery.com\\/cdn','\\/cdn').replace(/(?:https?:)?\/\/www\.binaery\.com\/cdn\//g,'/cdn/')
  .replace(/Austin%2C\+Texas/g,'Otavalo%2C+Ecuador').replace(/Austin(?:, (?:Texas|TX|Tejas))?/g,'Otavalo, Ecuador')
  html=html.replaceAll('en-US','es-EC').replaceAll('America/Chicago','America/Guayaquil')
