@@ -8,7 +8,7 @@ En Windows con Node.js 22 o posterior, ejecuta `npm ci` y después `npm start`. 
 
 ## Publicación
 
-La carpeta `site/` contiene las páginas y los recursos listos para publicar. Copia su contenido a `public_html/` con PHP 8.3 y la función de correo habilitada. Conserva `index.html` y `contacto.php` en la raíz del sitio. No hace falta ejecutar una compilación para publicar.
+Cada cambio entra por un pull request. Al fusionarlo en `main`, GitHub Actions (`.github/workflows/sitio.yml`) ejecuta las pruebas y copia la carpeta `site/` como raíz de la rama `production`. Hostinger (hPanel → humanospace.com → Avanzado → GIT) despliega esa rama en `public_html/` (PHP 8.3 con la función de correo). No subas archivos a mano: se sobrescriben en el siguiente despliegue.
 
 La portada, las páginas de servicios y los dos formularios de cotización envían consultas a `soporte@humanospace.com`. El servidor acepta solicitudes de `https://humanospace.com` y `https://www.humanospace.com`. El botón de WhatsApp abre la conversación por separado. Las compras siguen en modo de demostración.
 
