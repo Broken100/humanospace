@@ -51,7 +51,7 @@ module.exports=function visual($){
  }
  $('.agency-sky').empty().append('<div class="hs-footer-moon" aria-hidden="true"><img src="'+dir+'luna-giratoria.jpg" alt="" decoding="async" loading="lazy"></div><div class="hs-gravity" aria-label="Tripulación de Humanospace">'+['founder-one-home-3d','crew-cat-one','perro','crew-cat-two','founder-two-home-3d'].map((file,i)=>'<img draggable="false" src="'+dir+file+'.webp" alt="'+['Astronauta flotando','Gato negro dormido','Perro blanco','Gato negro flotando','Astronauta con visor negro'][i]+'">').join('')+'</div>')
  $('.agency-flight__moon').each((i,e)=>{swap(e,'luna-giratoria.jpg');$(e).attr('alt','')})
- // Portada: sin luna de fondo; el cursor lleva la lupa (lupa.js).
+ // Portada: sin la luna de fondo que sigue al ratón.
  if(home){$('body > .hs-ambient-moon').remove()}else if(!$('body > .hs-ambient-moon').length){$('body').prepend('<div class="hs-ambient-moon" aria-hidden="true"><img src="'+dir+'luna-giratoria.jpg" alt="" decoding="async"></div>')}
  $('.agency-menu__ship,.agency-fire,.agency-float-art,.agency-flight__ship,.agency-flight__puff,.agency-flight__fleck,.agency-thrust-craft,.space-drift__thing,.agency-float-art__fire,.agency-menu__ship-img').remove()
  function swap(e,file){
@@ -103,6 +103,6 @@ module.exports=function visual($){
  const s=$(e).text()
  if(s.includes('Play the reel'))$(e).text(s.replaceAll('Play the reel','Reproducir vídeo').replaceAll('Pause the reel','Pausar vídeo'))
  })
- $('head').append('<link rel="stylesheet" href="/humanospace/visual.css"><script defer src="/humanospace/gravity.js"></script><script defer src="/humanospace/'+(home?'lupa':'moon')+'.js"></script>')
+ $('head').append('<link rel="stylesheet" href="/humanospace/visual.css"><script defer src="/humanospace/gravity.js"></script>'+(home?'':'<script defer src="/humanospace/moon.js"></script>'))
  if(home)require('./homepage.cjs')($)
 }
