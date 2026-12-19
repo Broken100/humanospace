@@ -127,3 +127,18 @@ for(const p of ['/policies/refund-policy','/policies/privacy-policy','/policies/
  assert.doesNotMatch($p('body').text(),/Bibería|Binalery|Binaery|Austin/i,p)
 }
 for(const path of ['/pages/our-work','/pages/contact-us','/pages/services','/pages/about-binaery','/pages/binaery-pricing']) assert.ok(fs.existsSync('site'+path+'/index.html'),path)
+
+// Submarca QR.humanospace en todas las páginas con cabecera
+{
+ const {PANEL}=require('./submarca.cjs')
+ const pages=fs.readdirSync('site',{recursive:true}).map(f=>'site/'+String(f).split(require('path').sep).join('/')).filter(f=>f.endsWith('.html')&&!f.includes('/cdn/'))
+ let con=0
+ for(const f of pages){
+  const p=load(fs.readFileSync(f))
+  if(!p('header-actions').length)continue
+  con++
+  for(const s of ['.hs-qr','.agency-menu__qr','.hs-qr-foot'])assert.equal(p(s).length,1,f+' '+s)
+  assert.equal(p('a[href="'+PANEL+'"]').length,3,f)
+ }
+ assert.ok(con>=50)
+}
