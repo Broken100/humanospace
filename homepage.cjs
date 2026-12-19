@@ -94,6 +94,12 @@ function buildExamples($){
   $('.agency-drift__button').remove()
   $('a.agency-drift__item').each((_,e)=>{e.name='span';$(e).removeAttr('href')})
   $('.agency-case-gallery').attr('id','biosites').closest('[data-chapter]').attr('data-chapter','Biosites')
+  // Capítulos de la barra lateral para las últimas secciones y espaciado galería → Humanospace
+  $('#proceso').closest('.section').attr('data-chapter','Proceso')
+  $('#preguntas').closest('.section').attr('data-chapter','Preguntas')
+  const tight=(sel,prop,value)=>{const e=$(sel).closest('[data-chapter]');e.attr('style',(e.attr('style')||'').replace(new RegExp('(--padding-block-'+prop+': max\\(1\\.25rem, calc\\(var\\(--spacing-scale\\) \\* )[\\d.]+rem'),'$1'+value+'rem'))}
+  tight('.agency-drift','end','2.5')
+  tight('.agency-founders','start','3.5')
   $('.agency-case-gallery__rule span').first().text('Referencias de diseño')
   $('.agency-case-gallery .agency__title').html('<em>Biosites</em> a medida.')
   $('.agency-case-gallery__grid').attr('aria-label','Referencias de biosites')
