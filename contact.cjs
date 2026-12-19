@@ -9,7 +9,7 @@ function buildContactSection({defaultService=''}={}){
   `).join('')
 
   return `
-  <section class="hs-contact" id="contacto" aria-labelledby="hs-contact-title">
+  <section class="hs-contact" id="contacto" data-chapter="Contacto" aria-labelledby="hs-contact-title">
     <div class="hs-contact__grid">
       <div class="hs-contact__info">
         <p class="hs-contact__eyebrow">Contacto directo</p>

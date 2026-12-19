@@ -119,3 +119,6 @@
   0%,100%{transform:translateY(0)}
   50%{transform:translateY(6px)}
 }
+
+/* «Referencias de diseño» no debe partir palabras en la columna estrecha de la galería */
+@media(min-width:750px){.agency-drift__title{font-size:min(var(--agency-title),5vw,3.25rem);overflow-wrap:normal}}
