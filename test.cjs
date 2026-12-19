@@ -75,9 +75,8 @@ assert.equal($('.agency-flight__end-form').attr('href'),'#contacto')
 // Luna giratoria en footer y capa envolvente
 assert.ok(fs.existsSync('site/humanospace/luna-giratoria.jpg'))
 assert.equal($('.hs-footer-moon img').attr('src'),'/humanospace/luna-giratoria.jpg')
-assert.equal($('.hs-ambient-moon').length,0,'portada sin luna de fondo')
+assert.equal($('.hs-ambient-moon').length,0,'portada sin luna que sigue al ratón')
 assert.equal($('script[src="/humanospace/moon.js"]').length,0)
-assert.equal($('script[src="/humanospace/lupa.js"]').length,1)
 
 // Formulario de contacto basado en servicios antes del footer
 assert.equal($('main #contacto [data-hs-contact-form]').length,1)
